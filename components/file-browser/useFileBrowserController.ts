@@ -377,6 +377,7 @@ export function useFileBrowserController({
             return response.json();
           },
           initialPageParam: null,
+          getNextPageParam: (lastPage) => lastPage?.nextPageToken || undefined,
         })
         .catch(() => {});
     },
