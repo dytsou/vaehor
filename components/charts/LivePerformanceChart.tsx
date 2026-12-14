@@ -11,7 +11,7 @@ import {
   CartesianGrid,
 } from "recharts";
 
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 /** Deterministic placeholder values for the admin demo chart (not cryptographic). */
 function demoThroughput(

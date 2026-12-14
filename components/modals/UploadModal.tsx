@@ -7,7 +7,7 @@ import { useAppStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import { FileEntry } from "@/lib/fileParser";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 interface UploadModalProps {
   isOpen: boolean;

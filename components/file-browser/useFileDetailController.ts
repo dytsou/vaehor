@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "@/lib/auth-client";
 import { useQuery } from "@tanstack/react-query";
-import { useTranslations, useLocale } from "next-intl";
+import { useTranslations, useLocale } from "@/lib/i18n";
 import { useAppStore } from "@/lib/store";
 import type { DriveFile } from "@/lib/drive";
 import type { SubtitleTrack } from "@/lib/subtitles";

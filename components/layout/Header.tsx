@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { useSession, signOut, signIn } from "@/lib/auth-client";
 import { notifyZeeMobileLogout } from "@/lib/mobile-bridge";
 import { useTheme } from "next-themes";
-import Image from "next/image";
+import Image from "@/components/common/Image";
 import {
   Sun,
   Moon,
@@ -24,7 +24,7 @@ import {
 import { useAppStore } from "@/lib/store";
 import Search from "@/components/features/Search";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 import LocaleSwitcher from "@/components/common/LocaleSwitcher";
 
 const overlayVariants = {

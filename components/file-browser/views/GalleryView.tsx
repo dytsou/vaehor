@@ -2,7 +2,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import Masonry from "react-masonry-css";
 import { FolderSearch, Loader2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 import { MASONRY_BREAKPOINTS } from "@/lib/utils";
 import FileItem from "../FileItem";

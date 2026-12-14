@@ -15,7 +15,7 @@ import {
 import { useScrollLock } from "@/hooks/useScrollLock";
 import { format } from "date-fns";
 import { id as localeId } from "date-fns/locale";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 export default function NotificationCenter() {
   const {

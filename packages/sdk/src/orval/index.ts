@@ -852,8 +852,7 @@ export type listAccessRequestsResponseError = listAccessRequestsResponse401 & {
 };
 
 export type listAccessRequestsResponse =
-  | listAccessRequestsResponseSuccess
-  | listAccessRequestsResponseError;
+  listAccessRequestsResponseSuccess | listAccessRequestsResponseError;
 
 export const getListAccessRequestsUrl = () => {
   return `/api/admin/access-requests`;
@@ -895,8 +894,7 @@ export type getActivityLogsResponseError = getActivityLogsResponse401 & {
 };
 
 export type getActivityLogsResponse =
-  | getActivityLogsResponseSuccess
-  | getActivityLogsResponseError;
+  getActivityLogsResponseSuccess | getActivityLogsResponseError;
 
 export const getGetActivityLogsUrl = (params?: GetActivityLogsParams) => {
   const normalizedParams = new URLSearchParams();
@@ -954,8 +952,7 @@ export type getAdminAnalyticsResponseError = getAdminAnalyticsResponse401 & {
 };
 
 export type getAdminAnalyticsResponse =
-  | getAdminAnalyticsResponseSuccess
-  | getAdminAnalyticsResponseError;
+  getAdminAnalyticsResponseSuccess | getAdminAnalyticsResponseError;
 
 export const getGetAdminAnalyticsUrl = () => {
   return `/api/admin/analytics`;
@@ -1107,8 +1104,7 @@ export type getAdminAuditResponseError = getAdminAuditResponse401 & {
 };
 
 export type getAdminAuditResponse =
-  | getAdminAuditResponseSuccess
-  | getAdminAuditResponseError;
+  getAdminAuditResponseSuccess | getAdminAuditResponseError;
 
 export const getGetAdminAuditUrl = () => {
   return `/api/admin/audit`;
@@ -1150,8 +1146,7 @@ export type clearAdminAuditResponseError = clearAdminAuditResponse401 & {
 };
 
 export type clearAdminAuditResponse =
-  | clearAdminAuditResponseSuccess
-  | clearAdminAuditResponseError;
+  clearAdminAuditResponseSuccess | clearAdminAuditResponseError;
 
 export const getClearAdminAuditUrl = () => {
   return `/api/admin/audit`;
@@ -1196,8 +1191,7 @@ export type getAdminCacheStatsResponseError = getAdminCacheStatsResponse401 & {
 };
 
 export type getAdminCacheStatsResponse =
-  | getAdminCacheStatsResponseSuccess
-  | getAdminCacheStatsResponseError;
+  getAdminCacheStatsResponseSuccess | getAdminCacheStatsResponseError;
 
 export const getGetAdminCacheStatsUrl = () => {
   return `/api/admin/cache-stats`;
@@ -1239,8 +1233,7 @@ export type getConfigResponseError = getConfigResponse401 & {
 };
 
 export type getConfigResponse =
-  | getConfigResponseSuccess
-  | getConfigResponseError;
+  getConfigResponseSuccess | getConfigResponseError;
 
 export const getGetConfigUrl = () => {
   return `/api/admin/config`;
@@ -1285,8 +1278,7 @@ export type updateConfigResponseError = updateConfigResponse401 & {
 };
 
 export type updateConfigResponse =
-  | updateConfigResponseSuccess
-  | updateConfigResponseError;
+  updateConfigResponseSuccess | updateConfigResponseError;
 
 export const getUpdateConfigUrl = () => {
   return `/api/admin/config`;
@@ -1358,8 +1350,7 @@ export type scanAdminDrivesResponseError = scanAdminDrivesResponse401 & {
 };
 
 export type scanAdminDrivesResponse =
-  | scanAdminDrivesResponseSuccess
-  | scanAdminDrivesResponseError;
+  scanAdminDrivesResponseSuccess | scanAdminDrivesResponseError;
 
 export const getScanAdminDrivesUrl = () => {
   return `/api/admin/drives/scan`;
@@ -1401,8 +1392,7 @@ export type listEditorsResponseError = listEditorsResponse401 & {
 };
 
 export type listEditorsResponse =
-  | listEditorsResponseSuccess
-  | listEditorsResponseError;
+  listEditorsResponseSuccess | listEditorsResponseError;
 
 export const getListEditorsUrl = () => {
   return `/api/admin/editors`;
@@ -1447,8 +1437,7 @@ export type addEditorResponseError = addEditorResponse401 & {
 };
 
 export type addEditorResponse =
-  | addEditorResponseSuccess
-  | addEditorResponseError;
+  addEditorResponseSuccess | addEditorResponseError;
 
 export const getAddEditorUrl = () => {
   return `/api/admin/editors`;
@@ -1520,8 +1509,7 @@ export type removeEditorResponseError = removeEditorResponse401 & {
 };
 
 export type removeEditorResponse =
-  | removeEditorResponseSuccess
-  | removeEditorResponseError;
+  removeEditorResponseSuccess | removeEditorResponseError;
 
 export const getRemoveEditorUrl = () => {
   return `/api/admin/editors`;
@@ -1595,8 +1583,7 @@ export type getAdminIncidentsResponseError = getAdminIncidentsResponse401 & {
 };
 
 export type getAdminIncidentsResponse =
-  | getAdminIncidentsResponseSuccess
-  | getAdminIncidentsResponseError;
+  getAdminIncidentsResponseSuccess | getAdminIncidentsResponseError;
 
 export const getGetAdminIncidentsUrl = () => {
   return `/api/admin/incidents`;
@@ -1640,8 +1627,7 @@ export type evaluateAdminIncidentsResponseError =
   };
 
 export type evaluateAdminIncidentsResponse =
-  | evaluateAdminIncidentsResponseSuccess
-  | evaluateAdminIncidentsResponseError;
+  evaluateAdminIncidentsResponseSuccess | evaluateAdminIncidentsResponseError;
 
 export const getEvaluateAdminIncidentsUrl = () => {
   return `/api/admin/incidents/evaluate`;
@@ -1712,8 +1698,7 @@ export type getAdminLogsResponseError = getAdminLogsResponse401 & {
 };
 
 export type getAdminLogsResponse =
-  | getAdminLogsResponseSuccess
-  | getAdminLogsResponseError;
+  getAdminLogsResponseSuccess | getAdminLogsResponseError;
 
 export const getGetAdminLogsUrl = () => {
   return `/api/admin/logs`;
@@ -1757,8 +1742,7 @@ export type getAdminSecurityLogsResponseError =
   };
 
 export type getAdminSecurityLogsResponse =
-  | getAdminSecurityLogsResponseSuccess
-  | getAdminSecurityLogsResponseError;
+  getAdminSecurityLogsResponseSuccess | getAdminSecurityLogsResponseError;
 
 export const getGetAdminSecurityLogsUrl = () => {
   return `/api/admin/logs/security`;
@@ -1804,8 +1788,7 @@ export type listAdminManualDrivesResponseError =
   };
 
 export type listAdminManualDrivesResponse =
-  | listAdminManualDrivesResponseSuccess
-  | listAdminManualDrivesResponseError;
+  listAdminManualDrivesResponseSuccess | listAdminManualDrivesResponseError;
 
 export const getListAdminManualDrivesUrl = () => {
   return `/api/admin/manual-drives`;
@@ -1851,8 +1834,7 @@ export type addAdminManualDriveResponseError =
   };
 
 export type addAdminManualDriveResponse =
-  | addAdminManualDriveResponseSuccess
-  | addAdminManualDriveResponseError;
+  addAdminManualDriveResponseSuccess | addAdminManualDriveResponseError;
 
 export const getAddAdminManualDriveUrl = () => {
   return `/api/admin/manual-drives`;
@@ -1925,8 +1907,7 @@ export type deleteAdminManualDriveResponseError =
   };
 
 export type deleteAdminManualDriveResponse =
-  | deleteAdminManualDriveResponseSuccess
-  | deleteAdminManualDriveResponseError;
+  deleteAdminManualDriveResponseSuccess | deleteAdminManualDriveResponseError;
 
 export const getDeleteAdminManualDriveUrl = () => {
   return `/api/admin/manual-drives`;
@@ -1999,8 +1980,7 @@ export type listProtectedFoldersResponseError =
   };
 
 export type listProtectedFoldersResponse =
-  | listProtectedFoldersResponseSuccess
-  | listProtectedFoldersResponseError;
+  listProtectedFoldersResponseSuccess | listProtectedFoldersResponseError;
 
 export const getListProtectedFoldersUrl = () => {
   return `/api/admin/protected-folders`;
@@ -2046,8 +2026,7 @@ export type updateProtectedFoldersResponseError =
   };
 
 export type updateProtectedFoldersResponse =
-  | updateProtectedFoldersResponseSuccess
-  | updateProtectedFoldersResponseError;
+  updateProtectedFoldersResponseSuccess | updateProtectedFoldersResponseError;
 
 export const getUpdateProtectedFoldersUrl = () => {
   return `/api/admin/protected-folders`;
@@ -2120,8 +2099,7 @@ export type deleteProtectedFolderResponseError =
   };
 
 export type deleteProtectedFolderResponse =
-  | deleteProtectedFolderResponseSuccess
-  | deleteProtectedFolderResponseError;
+  deleteProtectedFolderResponseSuccess | deleteProtectedFolderResponseError;
 
 export const getDeleteProtectedFolderUrl = () => {
   return `/api/admin/protected-folders`;
@@ -2431,8 +2409,7 @@ export type getAdminStatsResponseError = getAdminStatsResponse401 & {
 };
 
 export type getAdminStatsResponse =
-  | getAdminStatsResponseSuccess
-  | getAdminStatsResponseError;
+  getAdminStatsResponseSuccess | getAdminStatsResponseError;
 
 export const getGetAdminStatsUrl = () => {
   return `/api/admin/stats`;
@@ -2476,8 +2453,7 @@ export type getAdminSystemHealthResponseError =
   };
 
 export type getAdminSystemHealthResponse =
-  | getAdminSystemHealthResponseSuccess
-  | getAdminSystemHealthResponseError;
+  getAdminSystemHealthResponseSuccess | getAdminSystemHealthResponseError;
 
 export const getGetAdminSystemHealthUrl = () => {
   return `/api/admin/system-health`;
@@ -2524,8 +2500,7 @@ export type getUserAccessResponseError = getUserAccessResponse401 & {
 };
 
 export type getUserAccessResponse =
-  | getUserAccessResponseSuccess
-  | getUserAccessResponseError;
+  getUserAccessResponseSuccess | getUserAccessResponseError;
 
 export const getGetUserAccessUrl = (params?: GetUserAccessParams) => {
   const normalizedParams = new URLSearchParams();
@@ -2581,8 +2556,7 @@ export type rotateUserPasswordResponseError = rotateUserPasswordResponse401 & {
 };
 
 export type rotateUserPasswordResponse =
-  | rotateUserPasswordResponseSuccess
-  | rotateUserPasswordResponseError;
+  rotateUserPasswordResponseSuccess | rotateUserPasswordResponseError;
 
 export const getRotateUserPasswordUrl = () => {
   return `/api/admin/user-password`;
@@ -2651,8 +2625,7 @@ export type listAdminsResponseError = listAdminsResponse401 & {
 };
 
 export type listAdminsResponse =
-  | listAdminsResponseSuccess
-  | listAdminsResponseError;
+  listAdminsResponseSuccess | listAdminsResponseError;
 
 export const getListAdminsUrl = () => {
   return `/api/admin/users`;
@@ -2764,8 +2737,7 @@ export type removeAdminResponseError = removeAdminResponse401 & {
 };
 
 export type removeAdminResponse =
-  | removeAdminResponseSuccess
-  | removeAdminResponseError;
+  removeAdminResponseSuccess | removeAdminResponseError;
 
 export const getRemoveAdminUrl = () => {
   return `/api/admin/users`;
@@ -2837,8 +2809,7 @@ export type archivePreviewResponseError = archivePreviewResponse401 & {
 };
 
 export type archivePreviewResponse =
-  | archivePreviewResponseSuccess
-  | archivePreviewResponseError;
+  archivePreviewResponseSuccess | archivePreviewResponseError;
 
 export const getArchivePreviewUrl = (params: ArchivePreviewParams) => {
   const normalizedParams = new URLSearchParams();
@@ -2893,8 +2864,7 @@ export type disable2faResponseError = disable2faResponse401 & {
 };
 
 export type disable2faResponse =
-  | disable2faResponseSuccess
-  | disable2faResponseError;
+  disable2faResponseSuccess | disable2faResponseError;
 
 export const getDisable2faUrl = () => {
   return `/api/auth/2fa/disable`;
@@ -2936,8 +2906,7 @@ export type generate2faSecretResponseError = generate2faSecretResponse401 & {
 };
 
 export type generate2faSecretResponse =
-  | generate2faSecretResponseSuccess
-  | generate2faSecretResponseError;
+  generate2faSecretResponseSuccess | generate2faSecretResponseError;
 
 export const getGenerate2faSecretUrl = () => {
   return `/api/auth/2fa/generate`;
@@ -2979,8 +2948,7 @@ export type get2faStatusResponseError = get2faStatusResponse401 & {
 };
 
 export type get2faStatusResponse =
-  | get2faStatusResponseSuccess
-  | get2faStatusResponseError;
+  get2faStatusResponseSuccess | get2faStatusResponseError;
 
 export const getGet2faStatusUrl = () => {
   return `/api/auth/2fa/status`;
@@ -3022,8 +2990,7 @@ export type verify2faCodeResponseError = verify2faCodeResponse401 & {
 };
 
 export type verify2faCodeResponse =
-  | verify2faCodeResponseSuccess
-  | verify2faCodeResponseError;
+  verify2faCodeResponseSuccess | verify2faCodeResponseError;
 
 export const getVerify2faCodeUrl = () => {
   return `/api/auth/2fa/verify`;
@@ -3107,8 +3074,7 @@ export type authenticateFolderResponseError = (
 };
 
 export type authenticateFolderResponse =
-  | authenticateFolderResponseSuccess
-  | authenticateFolderResponseError;
+  authenticateFolderResponseSuccess | authenticateFolderResponseError;
 
 export const getAuthenticateFolderUrl = () => {
   return `/api/auth/folder`;
@@ -3240,8 +3206,7 @@ export type localAuthLogoutResponseError = localAuthLogoutResponse401 & {
 };
 
 export type localAuthLogoutResponse =
-  | localAuthLogoutResponseSuccess
-  | localAuthLogoutResponseError;
+  localAuthLogoutResponseSuccess | localAuthLogoutResponseError;
 
 export const getLocalAuthLogoutUrl = () => {
   return `/api/auth/local/logout`;
@@ -3285,8 +3250,7 @@ export type localAuthUnlockResponseError = localAuthUnlockResponse401 & {
 };
 
 export type localAuthUnlockResponse =
-  | localAuthUnlockResponseSuccess
-  | localAuthUnlockResponseError;
+  localAuthUnlockResponseSuccess | localAuthUnlockResponseError;
 
 export const getLocalAuthUnlockUrl = () => {
   return `/api/auth/local/unlock`;
@@ -3355,8 +3319,7 @@ export type getCurrentUserResponseError = getCurrentUserResponse401 & {
 };
 
 export type getCurrentUserResponse =
-  | getCurrentUserResponseSuccess
-  | getCurrentUserResponseError;
+  getCurrentUserResponseSuccess | getCurrentUserResponseError;
 
 export const getGetCurrentUserUrl = () => {
   return `/api/auth/me`;
@@ -3475,8 +3438,7 @@ export type bulkDownloadResponseError = (
 };
 
 export type bulkDownloadResponse =
-  | bulkDownloadResponseSuccess
-  | bulkDownloadResponseError;
+  bulkDownloadResponseSuccess | bulkDownloadResponseError;
 
 export const getBulkDownloadUrl = () => {
   return `/api/bulk-download`;
@@ -3548,8 +3510,7 @@ export type clearCacheResponseError = clearCacheResponse401 & {
 };
 
 export type clearCacheResponse =
-  | clearCacheResponseSuccess
-  | clearCacheResponseError;
+  clearCacheResponseSuccess | clearCacheResponseError;
 
 export const getClearCacheUrl = () => {
   return `/api/clearcache`;
@@ -3686,8 +3647,7 @@ export type cronIncidentMonitorResponseError =
   };
 
 export type cronIncidentMonitorResponse =
-  | cronIncidentMonitorResponseSuccess
-  | cronIncidentMonitorResponseError;
+  cronIncidentMonitorResponseSuccess | cronIncidentMonitorResponseError;
 
 export const getCronIncidentMonitorUrl = () => {
   return `/api/cron/incident-monitor`;
@@ -3731,8 +3691,7 @@ export type cronStorageCheckResponseError = cronStorageCheckResponse401 & {
 };
 
 export type cronStorageCheckResponse =
-  | cronStorageCheckResponseSuccess
-  | cronStorageCheckResponseError;
+  cronStorageCheckResponseSuccess | cronStorageCheckResponseError;
 
 export const getCronStorageCheckUrl = () => {
   return `/api/cron/storage-check`;
@@ -3774,8 +3733,7 @@ export type cronWeeklyReportResponseError = cronWeeklyReportResponse401 & {
 };
 
 export type cronWeeklyReportResponse =
-  | cronWeeklyReportResponseSuccess
-  | cronWeeklyReportResponseError;
+  cronWeeklyReportResponseSuccess | cronWeeklyReportResponseError;
 
 export const getCronWeeklyReportUrl = () => {
   return `/api/cron/weekly-report`;
@@ -3817,8 +3775,7 @@ export type getDataUsageResponseError = getDataUsageResponse401 & {
 };
 
 export type getDataUsageResponse =
-  | getDataUsageResponseSuccess
-  | getDataUsageResponseError;
+  getDataUsageResponseSuccess | getDataUsageResponseError;
 
 export const getGetDataUsageUrl = () => {
   return `/api/datausage`;
@@ -3874,8 +3831,7 @@ export type downloadFileResponseError = (
 };
 
 export type downloadFileResponse =
-  | downloadFileResponseSuccess
-  | downloadFileResponseError;
+  downloadFileResponseSuccess | downloadFileResponseError;
 
 export const getDownloadFileUrl = (params: DownloadFileParams) => {
   const normalizedParams = new URLSearchParams();
@@ -3924,8 +3880,7 @@ export type getEventsResponseError = getEventsResponse401 & {
 };
 
 export type getEventsResponse =
-  | getEventsResponseSuccess
-  | getEventsResponseError;
+  getEventsResponseSuccess | getEventsResponseError;
 
 export const getGetEventsUrl = () => {
   return `/api/events`;
@@ -3967,8 +3922,7 @@ export type createFileRequestResponseError = createFileRequestResponse401 & {
 };
 
 export type createFileRequestResponse =
-  | createFileRequestResponseSuccess
-  | createFileRequestResponseError;
+  createFileRequestResponseSuccess | createFileRequestResponseError;
 
 export const getCreateFileRequestUrl = () => {
   return `/api/file-request`;
@@ -4039,8 +3993,7 @@ export type uploadToFileRequestResponseError =
   };
 
 export type uploadToFileRequestResponse =
-  | uploadToFileRequestResponseSuccess
-  | uploadToFileRequestResponseError;
+  uploadToFileRequestResponseSuccess | uploadToFileRequestResponseError;
 
 export const getUploadToFileRequestUrl = (
   params: UploadToFileRequestParams,
@@ -4135,8 +4088,7 @@ export type getFileDetailsResponseError = (
 };
 
 export type getFileDetailsResponse =
-  | getFileDetailsResponseSuccess
-  | getFileDetailsResponseError;
+  getFileDetailsResponseSuccess | getFileDetailsResponseError;
 
 export const getGetFileDetailsUrl = (params: GetFileDetailsParams) => {
   const normalizedParams = new URLSearchParams();
@@ -4202,8 +4154,7 @@ export type listFilesResponseError = (
 };
 
 export type listFilesResponse =
-  | listFilesResponseSuccess
-  | listFilesResponseError;
+  listFilesResponseSuccess | listFilesResponseError;
 
 export const getListFilesUrl = (params: ListFilesParams) => {
   const normalizedParams = new URLSearchParams();
@@ -4261,8 +4212,7 @@ export type bulkDeleteFilesResponseError = bulkDeleteFilesResponse401 & {
 };
 
 export type bulkDeleteFilesResponse =
-  | bulkDeleteFilesResponseSuccess
-  | bulkDeleteFilesResponseError;
+  bulkDeleteFilesResponseSuccess | bulkDeleteFilesResponseError;
 
 export const getBulkDeleteFilesUrl = () => {
   return `/api/files/bulk-delete`;
@@ -4331,8 +4281,7 @@ export type bulkMoveFilesResponseError = bulkMoveFilesResponse401 & {
 };
 
 export type bulkMoveFilesResponse =
-  | bulkMoveFilesResponseSuccess
-  | bulkMoveFilesResponseError;
+  bulkMoveFilesResponseSuccess | bulkMoveFilesResponseError;
 
 export const getBulkMoveFilesUrl = () => {
   return `/api/files/bulk-move`;
@@ -4465,8 +4414,7 @@ export type deleteFileResponseError = deleteFileResponse401 & {
 };
 
 export type deleteFileResponse =
-  | deleteFileResponseSuccess
-  | deleteFileResponseError;
+  deleteFileResponseSuccess | deleteFileResponseError;
 
 export const getDeleteFileUrl = () => {
   return `/api/files/delete`;
@@ -4602,8 +4550,7 @@ export type renameFileResponseError = renameFileResponse401 & {
 };
 
 export type renameFileResponse =
-  | renameFileResponseSuccess
-  | renameFileResponseError;
+  renameFileResponseSuccess | renameFileResponseError;
 
 export const getRenameFileUrl = () => {
   return `/api/files/rename`;
@@ -4676,8 +4623,7 @@ export type updateFileMetadataResponseError = updateFileMetadataResponse401 & {
 };
 
 export type updateFileMetadataResponse =
-  | updateFileMetadataResponseSuccess
-  | updateFileMetadataResponseError;
+  updateFileMetadataResponseSuccess | updateFileMetadataResponseError;
 
 export const getUpdateFileMetadataUrl = () => {
   return `/api/files/update`;
@@ -4746,8 +4692,7 @@ export type updateFileMediaResponseError = updateFileMediaResponse401 & {
 };
 
 export type updateFileMediaResponse =
-  | updateFileMediaResponseSuccess
-  | updateFileMediaResponseError;
+  updateFileMediaResponseSuccess | updateFileMediaResponseError;
 
 export const getUpdateFileMediaUrl = () => {
   return `/api/files/update-media`;
@@ -4824,8 +4769,7 @@ export type uploadFileResponseError = (
 };
 
 export type uploadFileResponse =
-  | uploadFileResponseSuccess
-  | uploadFileResponseError;
+  uploadFileResponseSuccess | uploadFileResponseError;
 
 export const getUploadFileUrl = (params: UploadFileParams) => {
   const normalizedParams = new URLSearchParams();
@@ -4876,8 +4820,7 @@ export type listFileRevisionsResponseError = listFileRevisionsResponse401 & {
 };
 
 export type listFileRevisionsResponse =
-  | listFileRevisionsResponseSuccess
-  | listFileRevisionsResponseError;
+  listFileRevisionsResponseSuccess | listFileRevisionsResponseError;
 
 export const getListFileRevisionsUrl = (fileId: string) => {
   return `/api/files/${fileId}/revisions`;
@@ -4920,8 +4863,7 @@ export type createFolderResponseError = createFolderResponse401 & {
 };
 
 export type createFolderResponse =
-  | createFolderResponseSuccess
-  | createFolderResponseError;
+  createFolderResponseSuccess | createFolderResponseError;
 
 export const getCreateFolderUrl = () => {
   return `/api/folder/create`;
@@ -5036,8 +4978,7 @@ export type healthCheckResponseError = healthCheckResponse503 & {
 };
 
 export type healthCheckResponse =
-  | healthCheckResponseSuccess
-  | healthCheckResponseError;
+  healthCheckResponseSuccess | healthCheckResponseError;
 
 export const getHealthCheckUrl = () => {
   return `/api/health`;
@@ -5136,8 +5077,7 @@ export type listMobileDrivesResponseError = (
 };
 
 export type listMobileDrivesResponse =
-  | listMobileDrivesResponseSuccess
-  | listMobileDrivesResponseError;
+  listMobileDrivesResponseSuccess | listMobileDrivesResponseError;
 
 export const getListMobileDrivesUrl = () => {
   return `/api/mobile/drives`;
@@ -5191,8 +5131,7 @@ export type listMobileFavoritesResponseError = (
 };
 
 export type listMobileFavoritesResponse =
-  | listMobileFavoritesResponseSuccess
-  | listMobileFavoritesResponseError;
+  listMobileFavoritesResponseSuccess | listMobileFavoritesResponseError;
 
 export const getListMobileFavoritesUrl = (
   params?: ListMobileFavoritesParams,
@@ -5262,8 +5201,7 @@ export type setMobileFavoriteResponseError = (
 };
 
 export type setMobileFavoriteResponse =
-  | setMobileFavoriteResponseSuccess
-  | setMobileFavoriteResponseError;
+  setMobileFavoriteResponseSuccess | setMobileFavoriteResponseError;
 
 export const getSetMobileFavoriteUrl = () => {
   return `/api/mobile/favorites`;
@@ -5494,8 +5432,7 @@ export type completeMobileOAuthPostResponseError =
   };
 
 export type completeMobileOAuthPostResponse =
-  | completeMobileOAuthPostResponseSuccess
-  | completeMobileOAuthPostResponseError;
+  completeMobileOAuthPostResponseSuccess | completeMobileOAuthPostResponseError;
 
 export const getCompleteMobileOAuthPostUrl = () => {
   return `/api/mobile/oauth-complete`;
@@ -5618,8 +5555,7 @@ export type listMobilePinnedFoldersResponseError = (
 };
 
 export type listMobilePinnedFoldersResponse =
-  | listMobilePinnedFoldersResponseSuccess
-  | listMobilePinnedFoldersResponseError;
+  listMobilePinnedFoldersResponseSuccess | listMobilePinnedFoldersResponseError;
 
 export const getListMobilePinnedFoldersUrl = () => {
   return `/api/mobile/pins`;
@@ -5674,8 +5610,7 @@ export type addMobilePinResponseError = (
 };
 
 export type addMobilePinResponse =
-  | addMobilePinResponseSuccess
-  | addMobilePinResponseError;
+  addMobilePinResponseSuccess | addMobilePinResponseError;
 
 export const getAddMobilePinUrl = () => {
   return `/api/mobile/pins`;
@@ -5755,8 +5690,7 @@ export type removeMobilePinResponseError = (
 };
 
 export type removeMobilePinResponse =
-  | removeMobilePinResponseSuccess
-  | removeMobilePinResponseError;
+  removeMobilePinResponseSuccess | removeMobilePinResponseError;
 
 export const getRemoveMobilePinUrl = () => {
   return `/api/mobile/pins`;
@@ -5980,8 +5914,7 @@ export type listMobileTagsResponseError = (
 };
 
 export type listMobileTagsResponse =
-  | listMobileTagsResponseSuccess
-  | listMobileTagsResponseError;
+  listMobileTagsResponseSuccess | listMobileTagsResponseError;
 
 export const getListMobileTagsUrl = (params: ListMobileTagsParams) => {
   const normalizedParams = new URLSearchParams();
@@ -6047,8 +5980,7 @@ export type addMobileTagResponseError = (
 };
 
 export type addMobileTagResponse =
-  | addMobileTagResponseSuccess
-  | addMobileTagResponseError;
+  addMobileTagResponseSuccess | addMobileTagResponseError;
 
 export const getAddMobileTagUrl = () => {
   return `/api/mobile/tags`;
@@ -6128,8 +6060,7 @@ export type removeMobileTagResponseError = (
 };
 
 export type removeMobileTagResponse =
-  | removeMobileTagResponseSuccess
-  | removeMobileTagResponseError;
+  removeMobileTagResponseSuccess | removeMobileTagResponseError;
 
 export const getRemoveMobileTagUrl = () => {
   return `/api/mobile/tags`;
@@ -6302,8 +6233,7 @@ export type requestFolderAccessResponseError = (
 };
 
 export type requestFolderAccessResponse =
-  | requestFolderAccessResponseSuccess
-  | requestFolderAccessResponseError;
+  requestFolderAccessResponseSuccess | requestFolderAccessResponseError;
 
 export const getRequestFolderAccessUrl = () => {
   return `/api/request-access`;
@@ -6376,8 +6306,7 @@ export type listScheduledUploadsResponseError =
   };
 
 export type listScheduledUploadsResponse =
-  | listScheduledUploadsResponseSuccess
-  | listScheduledUploadsResponseError;
+  listScheduledUploadsResponseSuccess | listScheduledUploadsResponseError;
 
 export const getListScheduledUploadsUrl = (
   params?: ListScheduledUploadsParams,
@@ -6460,8 +6389,7 @@ export type createScheduledUploadResponseError = (
 };
 
 export type createScheduledUploadResponse =
-  | createScheduledUploadResponseSuccess
-  | createScheduledUploadResponseError;
+  createScheduledUploadResponseSuccess | createScheduledUploadResponseError;
 
 export const getCreateScheduledUploadUrl = () => {
   return `/api/scheduled-uploads`;
@@ -6544,8 +6472,7 @@ export type getScheduledUploadResponseError = (
 };
 
 export type getScheduledUploadResponse =
-  | getScheduledUploadResponseSuccess
-  | getScheduledUploadResponseError;
+  getScheduledUploadResponseSuccess | getScheduledUploadResponseError;
 
 export const getGetScheduledUploadUrl = (scheduleId: string) => {
   return `/api/scheduled-uploads/${scheduleId}`;
@@ -6700,8 +6627,7 @@ export type cancelScheduledUploadResponseError = (
 };
 
 export type cancelScheduledUploadResponse =
-  | cancelScheduledUploadResponseSuccess
-  | cancelScheduledUploadResponseError;
+  cancelScheduledUploadResponseSuccess | cancelScheduledUploadResponseError;
 
 export const getCancelScheduledUploadUrl = (scheduleId: string) => {
   return `/api/scheduled-uploads/${scheduleId}`;
@@ -6761,8 +6687,7 @@ export type abandonScheduledUploadResponseError = (
 };
 
 export type abandonScheduledUploadResponse =
-  | abandonScheduledUploadResponseSuccess
-  | abandonScheduledUploadResponseError;
+  abandonScheduledUploadResponseSuccess | abandonScheduledUploadResponseError;
 
 export const getAbandonScheduledUploadUrl = (scheduleId: string) => {
   return `/api/scheduled-uploads/${scheduleId}/abandon`;
@@ -6822,8 +6747,7 @@ export type commitScheduledUploadResponseError = (
 };
 
 export type commitScheduledUploadResponse =
-  | commitScheduledUploadResponseSuccess
-  | commitScheduledUploadResponseError;
+  commitScheduledUploadResponseSuccess | commitScheduledUploadResponseError;
 
 export const getCommitScheduledUploadUrl = (scheduleId: string) => {
   return `/api/scheduled-uploads/${scheduleId}/commit`;
@@ -7065,8 +6989,7 @@ export type retryScheduledUploadResponseError = (
 };
 
 export type retryScheduledUploadResponse =
-  | retryScheduledUploadResponseSuccess
-  | retryScheduledUploadResponseError;
+  retryScheduledUploadResponseSuccess | retryScheduledUploadResponseError;
 
 export const getRetryScheduledUploadUrl = (scheduleId: string) => {
   return `/api/scheduled-uploads/${scheduleId}/retry`;
@@ -7111,8 +7034,7 @@ export type searchFilesResponseError = searchFilesResponse401 & {
 };
 
 export type searchFilesResponse =
-  | searchFilesResponseSuccess
-  | searchFilesResponseError;
+  searchFilesResponseSuccess | searchFilesResponseError;
 
 export const getSearchFilesUrl = (params: SearchFilesParams) => {
   const normalizedParams = new URLSearchParams();
@@ -7431,8 +7353,7 @@ export type createShareLinkResponseError = createShareLinkResponse401 & {
 };
 
 export type createShareLinkResponse =
-  | createShareLinkResponseSuccess
-  | createShareLinkResponseError;
+  createShareLinkResponseSuccess | createShareLinkResponseError;
 
 export const getCreateShareLinkUrl = () => {
   return `/api/share`;
@@ -7504,8 +7425,7 @@ export type deleteShareLinkResponseError = deleteShareLinkResponse401 & {
 };
 
 export type deleteShareLinkResponse =
-  | deleteShareLinkResponseSuccess
-  | deleteShareLinkResponseError;
+  deleteShareLinkResponseSuccess | deleteShareLinkResponseError;
 
 export const getDeleteShareLinkUrl = () => {
   return `/api/share/delete`;
@@ -7636,8 +7556,7 @@ export type listShareLinksResponseError = listShareLinksResponse401 & {
 };
 
 export type listShareLinksResponse =
-  | listShareLinksResponseSuccess
-  | listShareLinksResponseError;
+  listShareLinksResponseSuccess | listShareLinksResponseError;
 
 export const getListShareLinksUrl = () => {
   return `/api/share/list`;
@@ -7682,8 +7601,7 @@ export type revokeShareLinkResponseError = revokeShareLinkResponse401 & {
 };
 
 export type revokeShareLinkResponse =
-  | revokeShareLinkResponseSuccess
-  | revokeShareLinkResponseError;
+  revokeShareLinkResponseSuccess | revokeShareLinkResponseError;
 
 export const getRevokeShareLinkUrl = () => {
   return `/api/share/revoke`;
@@ -7885,8 +7803,7 @@ export type getStorageDetailsResponseError = getStorageDetailsResponse401 & {
 };
 
 export type getStorageDetailsResponse =
-  | getStorageDetailsResponseSuccess
-  | getStorageDetailsResponseError;
+  getStorageDetailsResponseSuccess | getStorageDetailsResponseError;
 
 export const getGetStorageDetailsUrl = () => {
   return `/api/storage-details`;

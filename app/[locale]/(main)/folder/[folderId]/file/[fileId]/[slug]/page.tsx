@@ -1,6 +1,6 @@
 import { getAnyFileDetails, listAllFiles } from "@/lib/storage";
 import FileDetailClient from "@/components/file-browser/FileDetailClient";
-import { getTranslations } from "next-intl/server";
+import { getTranslations } from "@/lib/i18n/server";
 import { auth } from "@/auth";
 import {
   isPrivateFolder,
@@ -212,7 +212,10 @@ export default async function FilePage(
 ) {
   const params = await props.params;
   const searchParams = await props.searchParams;
-  const t = await getTranslations("FilePage");
+  const t = await getTranslations({
+    locale: params.locale,
+    namespace: "FilePage",
+  });
 
   const session = await auth();
   const shareToken = searchParams?.share_token as string | undefined;

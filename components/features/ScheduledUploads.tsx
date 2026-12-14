@@ -33,7 +33,7 @@ import {
   type ZeeMobileScheduledUploadOptions,
   type ZeeMobileScheduledUploadProgress,
 } from "@/lib/mobile-bridge";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 interface ScheduledUploadsProps {
   destinationId: string;

@@ -5,6 +5,7 @@ vi.mock("@/lib/kv", () => ({
     get: vi.fn(),
     set: vi.fn().mockResolvedValue("OK"),
     del: vi.fn(),
+    scanKeys: vi.fn().mockResolvedValue([]),
   },
 }));
 

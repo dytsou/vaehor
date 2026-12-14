@@ -3,26 +3,18 @@
 import React, { useRef, useState, useEffect, useMemo } from "react";
 
 import {
-  MediaPlayer,
-  MediaProvider,
-  Track,
-  useMediaState,
-} from "@vidstack/react";
-import type { MediaPlayerInstance, MediaErrorDetail } from "@vidstack/react";
-import {
-  DefaultVideoLayout,
-  defaultLayoutIcons,
-  DefaultAudioLayout,
-} from "@vidstack/react/player/layouts/default";
+  Video as VideoMedia,
+  VideoPlayer as VideoPlayerRoot,
+  VideoSkin,
+  usePlayer,
+} from "@videojs/react/video";
 import { AnimatePresence } from "framer-motion";
 import { useAppStore } from "@/lib/store";
 import type { SubtitleTrack } from "@/lib/subtitles";
 import { srtToVtt } from "@/lib/subtitleUtils";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
-import "@vidstack/react/player/styles/default/theme.css";
-import "@vidstack/react/player/styles/default/layouts/video.css";
-import "@vidstack/react/player/styles/default/layouts/audio.css";
+import "@videojs/react/video/skin.css";
 
 import { VideoControlsOverlay } from "./video-player/Controls";
 import {
@@ -34,10 +26,6 @@ import {
   WatermarkOverlay,
 } from "./video-player/Overlays";
 
-interface TimeUpdateDetail {
-  currentTime: number;
-}
-
 interface VideoAudioPreviewProps {
   src: string;
   title: string;
@@ -48,10 +36,58 @@ interface VideoAudioPreviewProps {
   webViewLink?: string;
 }
 
+interface PlayerOverlaysProps {
+  isMobile: boolean;
+  isTheaterMode: boolean;
+  webViewLink?: string;
+  preventDownload?: boolean;
+  getAbsoluteSrc: () => string;
+  onCopyUrl: () => void;
+  onToggleTheater: () => void;
+  watermarkProps: React.ComponentProps<typeof WatermarkOverlay> | null;
+  suppressBuffering: boolean;
+}
+
+// Must render inside <VideoPlayer>: usePlayer reads the player store from context.
+function PlayerOverlays({
+  isMobile,
+  isTheaterMode,
+  webViewLink,
+  preventDownload,
+  getAbsoluteSrc,
+  onCopyUrl,
+  onToggleTheater,
+  watermarkProps,
+  suppressBuffering,
+}: Readonly<PlayerOverlaysProps>) {
+  const controlsVisible = usePlayer((state) => state.userActive);
+  const buffering = usePlayer((state) => state.waiting);
+
+  return (
+    <>
+      <VideoControlsOverlay
+        controlsVisible={controlsVisible}
+        isMobile={isMobile}
+        isTheaterMode={isTheaterMode}
+        webViewLink={webViewLink}
+        preventDownload={preventDownload}
+        getAbsoluteSrc={getAbsoluteSrc}
+        onCopyUrl={onCopyUrl}
+        onToggleTheater={onToggleTheater}
+      />
+
+      {watermarkProps && <WatermarkOverlay {...watermarkProps} />}
+
+      <AnimatePresence>
+        <BufferingOverlay show={buffering && !suppressBuffering} />
+      </AnimatePresence>
+    </>
+  );
+}
+
 export default function VideoPlayer({
   src,
   title,
-  type,
   poster,
   subtitleTracks,
   onEnded,
@@ -66,7 +102,7 @@ export default function VideoPlayer({
     sharePolicy,
     user,
   } = useAppStore();
-  const playerRef = useRef<MediaPlayerInstance>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [networkError, setNetworkError] = useState(false);
   const [formatError, setFormatError] = useState(false);
   const [lastTime, setLastTime] = useState(0);
@@ -78,8 +114,6 @@ export default function VideoPlayer({
   const [showResumePrompt, setShowResumePrompt] = useState(false);
   const [resumeTime, setResumeTime] = useState(0);
   const [upNextCountdown, setUpNextCountdown] = useState<number | null>(null);
-  const controlsVisible = useMediaState("controlsVisible", playerRef);
-  const buffering = useMediaState("waiting", playerRef);
 
   const tPlayer = useTranslations("VideoPlayer");
 
@@ -91,11 +125,9 @@ export default function VideoPlayer({
       toggleAudioPlay();
     }
 
-    const currentPlayer = playerRef.current;
+    const currentVideo = videoRef.current;
     return () => {
-      if (currentPlayer) {
-        currentPlayer.pause();
-      }
+      currentVideo?.pause();
     };
   }, []);
 
@@ -174,8 +206,8 @@ export default function VideoPlayer({
   }, [src]);
 
   const handleRetry = () => {
-    if (playerRef.current && playerRef.current.currentTime > 0) {
-      setLastTime(playerRef.current.currentTime);
+    if (videoRef.current && videoRef.current.currentTime > 0) {
+      setLastTime(videoRef.current.currentTime);
     }
     setNetworkError(false);
     setFormatError(false);
@@ -184,17 +216,19 @@ export default function VideoPlayer({
     setCurrentSrc(retrySrc);
   };
 
-  const handleError = (detail: MediaErrorDetail) => {
-    console.warn("[VideoPlayer] Event Error:", detail);
+  // `code` follows MediaError: 2 = NETWORK, 3 = DECODE, 4 = SRC_NOT_SUPPORTED.
+  const handleError = (error: MediaError | null) => {
+    console.warn("[VideoPlayer] Event Error:", error);
 
-    if (playerRef.current && playerRef.current.currentTime > 0) {
-      setLastTime(playerRef.current.currentTime);
+    if (videoRef.current && videoRef.current.currentTime > 0) {
+      setLastTime(videoRef.current.currentTime);
     }
 
-    if (detail.code === 4) {
+    const code = error?.code;
+    if (code === 4) {
       setFormatError(true);
-    } else if (detail.code === 2 || detail.code === 3) {
-      if (detail.code === 3 && navigator.userAgent.includes("Firefox")) {
+    } else if (code === 2 || code === 3) {
+      if (code === 3 && navigator.userAgent.includes("Firefox")) {
         setFormatError(true);
         return;
       }
@@ -217,19 +251,14 @@ export default function VideoPlayer({
 
     if (hasResumed) return;
 
-    if (lastTime > 0 && playerRef.current) {
-      const player = playerRef.current;
-      if (Math.abs(player.currentTime - lastTime) > 1) {
-        player.currentTime = lastTime;
+    if (lastTime > 0 && videoRef.current) {
+      const video = videoRef.current;
+      if (Math.abs(video.currentTime - lastTime) > 1) {
+        video.currentTime = lastTime;
       }
-      player.play().catch(() => {});
+      video.play().catch(() => {});
       setHasResumed(true);
-    } else if (
-      fileId &&
-      videoProgress[fileId] &&
-      playerRef.current &&
-      !hasResumed
-    ) {
+    } else if (fileId && videoProgress[fileId] && videoRef.current) {
       const savedTime = videoProgress[fileId];
       if (savedTime > 10) {
         setResumeTime(savedTime);
@@ -239,12 +268,12 @@ export default function VideoPlayer({
   };
 
   const performResume = () => {
-    if (playerRef.current && resumeTime > 0) {
-      playerRef.current.currentTime = resumeTime;
+    if (videoRef.current && resumeTime > 0) {
+      videoRef.current.currentTime = resumeTime;
       setHasResumed(true);
       setShowResumePrompt(false);
       setTimeout(() => {
-        playerRef.current
+        videoRef.current
           ?.play()
           .catch((e) => console.debug("Resume play failed:", e));
       }, 100);
@@ -256,21 +285,36 @@ export default function VideoPlayer({
     setResumeTime(0);
     setShowResumePrompt(false);
     setHasResumed(true);
-    if (playerRef.current) {
-      playerRef.current.currentTime = 0;
+    if (videoRef.current) {
+      videoRef.current.currentTime = 0;
       setTimeout(() => {
-        playerRef.current
+        videoRef.current
           ?.play()
           .catch((e) => console.debug("Start over play failed:", e));
       }, 100);
     }
   };
 
-  const handleTimeUpdate = (detail: TimeUpdateDetail) => {
-    if (fileId && detail.currentTime > 5 && !showResumePrompt) {
-      if (Math.floor(detail.currentTime) % 10 === 0) {
-        setVideoProgress(fileId, detail.currentTime);
+  const handleTimeUpdate = (currentTime: number) => {
+    if (fileId && currentTime > 5 && !showResumePrompt) {
+      if (Math.floor(currentTime) % 10 === 0) {
+        setVideoProgress(fileId, currentTime);
       }
+    }
+  };
+
+  const handleEnded = () => {
+    if (fileId) setVideoProgress(fileId, 0);
+
+    if (videoRef.current) {
+      const { currentTime, duration } = videoRef.current;
+      if (duration > 0 && Math.abs(duration - currentTime) > 1) return;
+    }
+
+    if (onEnded && !isMobile) {
+      setUpNextCountdown(10);
+    } else {
+      onEnded?.();
     }
   };
 
@@ -290,108 +334,70 @@ export default function VideoPlayer({
     });
   }, [processedTracks]);
 
+  const posterUrl = poster?.replace("=s220", "=s1280");
+
   return (
     <div className="relative w-full h-full bg-black flex items-center justify-center rounded-xl overflow-hidden shadow-2xl min-h-[220px] md:min-h-[400px]">
-      <MediaPlayer
-        ref={playerRef}
-        key={currentSrc}
-        title={title}
-        src={
-          title.toLowerCase().endsWith(".mkv")
-            ? { src: currentSrc, type: "video/mp4" }
-            : currentSrc
-        }
-        poster={poster?.replace("=s220", "=s1280")}
-        aspectRatio={type === "video" ? "16/9" : undefined}
-        onEnded={() => {
-          if (fileId) setVideoProgress(fileId, 0);
-
-          if (playerRef.current) {
-            const { currentTime, duration } = playerRef.current;
-            if (duration > 0 && Math.abs(duration - currentTime) > 1) return;
-          }
-
-          if (onEnded && !isMobile) {
-            setUpNextCountdown(10);
-          } else {
-            onEnded?.();
-          }
-        }}
-        onError={handleError}
-        onCanPlay={handleCanPlay}
-        onTimeUpdate={handleTimeUpdate}
-        onWaiting={() => console.debug("[VideoPlayer] Buffering...")}
-        onPlaying={() => console.debug("[VideoPlayer] Playing")}
-        logLevel="silent"
-        className="w-full h-full ring-media-focus"
-        crossOrigin="anonymous"
-        autoplay={false}
-        playsInline
-        load={isMobile ? "idle" : "eager"}
-        posterLoad="visible"
-        preload="auto"
-        streamType="on-demand"
-        storage="local-storage"
-        keyDisabled={false}
-        fullscreenOrientation="landscape"
-      >
-        <MediaProvider>
-          {type === "video" && poster && (
-            <div className="vds-poster w-full h-full absolute inset-0 object-cover" />
-          )}
-          {type === "video" &&
-            uniqueTracks.map((track: SubtitleTrack) => (
-              <Track
+      <VideoPlayerRoot key={currentSrc} title={title} poster={posterUrl}>
+        <VideoSkin
+          className="w-full h-full ring-media-focus"
+          style={{ aspectRatio: "16 / 9" }}
+        >
+          <VideoMedia
+            ref={videoRef}
+            src={currentSrc}
+            crossOrigin="anonymous"
+            playsInline
+            preload={isMobile ? "metadata" : "auto"}
+            onEnded={handleEnded}
+            onError={(event) => handleError(event.currentTarget.error)}
+            onCanPlay={handleCanPlay}
+            onTimeUpdate={(event) =>
+              handleTimeUpdate(event.currentTarget.currentTime)
+            }
+            onWaiting={() => console.debug("[VideoPlayer] Buffering...")}
+            onPlaying={() => console.debug("[VideoPlayer] Playing")}
+          >
+            {uniqueTracks.map((track: SubtitleTrack) => (
+              <track
                 key={track.src}
-                id={track.src}
                 src={track.src}
                 kind={track.kind}
                 label={track.label}
-                lang={track.srcLang}
+                srcLang={track.srcLang}
                 default={track.default}
               />
             ))}
-        </MediaProvider>
+          </VideoMedia>
+        </VideoSkin>
 
-        {type === "video" ? (
-          <DefaultVideoLayout
-            thumbnails={poster?.replace("=s220", "=s1280")}
-            icons={defaultLayoutIcons}
-            noModal={isMobile}
-            className="vds-video-layout"
-          />
-        ) : (
-          <DefaultAudioLayout icons={defaultLayoutIcons} />
-        )}
-
-        {type === "video" && (
-          <VideoControlsOverlay
-            controlsVisible={controlsVisible}
-            isMobile={isMobile}
-            isTheaterMode={isTheaterMode}
-            webViewLink={webViewLink}
-            preventDownload={sharePolicy?.preventDownload}
-            getAbsoluteSrc={getAbsoluteSrc}
-            onCopyUrl={() => {
-              void navigator.clipboard
-                .writeText(getAbsoluteSrc())
-                .catch((error: unknown) => {
-                  console.error("Failed to copy stream URL", error);
-                });
-              addToast({ message: "URL Stream disalin!", type: "success" });
-            }}
-            onToggleTheater={toggleTheaterMode}
-          />
-        )}
-
-        {sharePolicy?.hasWatermark && (
-          <WatermarkOverlay
-            watermarkText={sharePolicy.watermarkText}
-            userEmail={user?.email}
-            userName={user?.name}
-          />
-        )}
-      </MediaPlayer>
+        <PlayerOverlays
+          isMobile={isMobile}
+          isTheaterMode={isTheaterMode}
+          webViewLink={webViewLink}
+          preventDownload={sharePolicy?.preventDownload}
+          getAbsoluteSrc={getAbsoluteSrc}
+          onCopyUrl={() => {
+            void navigator.clipboard
+              .writeText(getAbsoluteSrc())
+              .catch((error: unknown) => {
+                console.error("Failed to copy stream URL", error);
+              });
+            addToast({ message: "URL Stream disalin!", type: "success" });
+          }}
+          onToggleTheater={toggleTheaterMode}
+          watermarkProps={
+            sharePolicy?.hasWatermark
+              ? {
+                  watermarkText: sharePolicy.watermarkText,
+                  userEmail: user?.email,
+                  userName: user?.name,
+                }
+              : null
+          }
+          suppressBuffering={networkError || formatError || showResumePrompt}
+        />
+      </VideoPlayerRoot>
 
       <AnimatePresence>
         {upNextCountdown !== null && (
@@ -433,12 +439,6 @@ export default function VideoPlayer({
             tPlayer={tPlayer}
           />
         )}
-      </AnimatePresence>
-
-      <AnimatePresence>
-        <BufferingOverlay
-          show={buffering && !networkError && !formatError && !showResumePrompt}
-        />
       </AnimatePresence>
     </div>
   );

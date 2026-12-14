@@ -1,17 +1,15 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
-import { MediaPlayer, MediaProvider } from "@vidstack/react";
-import type { MediaPlayerInstance } from "@vidstack/react";
 import {
-  DefaultAudioLayout,
-  defaultLayoutIcons,
-} from "@vidstack/react/player/layouts/default";
+  Audio as AudioMedia,
+  AudioPlayer as AudioPlayerRoot,
+  AudioSkin,
+} from "@videojs/react/audio";
 import { Music, Loader2 } from "lucide-react";
-import Image from "next/image";
+import Image from "@/components/common/Image";
 
-import "@vidstack/react/player/styles/default/theme.css";
-import "@vidstack/react/player/styles/default/layouts/audio.css";
+import "@videojs/react/audio/skin.css";
 
 interface AudioPlayerProps {
   src: string;
@@ -30,7 +28,7 @@ export default function AudioPlayer({
   mimeType,
   poster,
 }: Readonly<AudioPlayerProps>) {
-  const playerRef = useRef<MediaPlayerInstance>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -46,7 +44,7 @@ export default function AudioPlayer({
     let animationId: number;
 
     const setupVisualizer = () => {
-      const mediaElement = playerRef.current?.el?.querySelector("audio");
+      const mediaElement = audioRef.current;
       if (!mediaElement || audioCtx) return;
 
       const audioWindow = window as WindowWithWebkitAudioContext;
@@ -103,7 +101,7 @@ export default function AudioPlayer({
       }
     };
 
-    const mediaElement = playerRef.current?.el?.querySelector("audio");
+    const mediaElement = audioRef.current;
     mediaElement?.addEventListener("play", handlePlay);
 
     return () => {
@@ -154,17 +152,16 @@ export default function AudioPlayer({
       </div>
 
       <div className="relative z-10 w-full max-w-2xl bg-zinc-900/50 backdrop-blur-lg border border-white/5 rounded-2xl p-4 shadow-xl">
-        <MediaPlayer
-          ref={playerRef}
-          title={title}
-          src={src}
-          onCanPlay={() => setIsLoading(false)}
-          className="w-full"
-          crossOrigin="anonymous"
-        >
-          <MediaProvider />
-          <DefaultAudioLayout icons={defaultLayoutIcons} />
-        </MediaPlayer>
+        <AudioPlayerRoot title={title}>
+          <AudioSkin className="w-full">
+            <AudioMedia
+              ref={audioRef}
+              src={src}
+              crossOrigin="anonymous"
+              onCanPlay={() => setIsLoading(false)}
+            />
+          </AudioSkin>
+        </AudioPlayerRoot>
       </div>
 
       {isLoading && (

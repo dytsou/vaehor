@@ -4,8 +4,8 @@ import { Providers } from "../providers";
 import "./(main)/globals.css";
 import GlobalBranding from "@/components/layout/GlobalBranding";
 import PageViewTracker from "@/components/features/PageViewTracker";
-import { NextIntlClientProvider } from "next-intl";
-import { getMessages, setRequestLocale } from "next-intl/server";
+import { I18nProvider } from "@/lib/i18n";
+import { getMessages } from "@/lib/i18n/server";
 import { notFound } from "next/navigation";
 import { Inter } from "next/font/google";
 import { isLocale } from "@/lib/i18n-config";
@@ -86,20 +86,19 @@ export default async function RootLayout({
     notFound();
   }
 
-  setRequestLocale(locale);
   const messages = await getMessages({ locale });
 
   return (
     <html lang={locale} suppressHydrationWarning>
       <head />
       <body className={inter.className}>
-        <NextIntlClientProvider locale={locale} messages={messages}>
+        <I18nProvider locale={locale} messages={messages}>
           <Providers>
             <GlobalBranding />
             <PageViewTracker />
             {children}
           </Providers>
-        </NextIntlClientProvider>
+        </I18nProvider>
       </body>
     </html>
   );

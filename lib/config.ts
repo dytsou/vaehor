@@ -17,8 +17,7 @@ export type OAuthRefreshCredentials = {
 
 /** Drive API credentials (service account preferred when both modes are configured). */
 export type AppDriveCredentials =
-  | ServiceAccountCredentials
-  | OAuthRefreshCredentials;
+  ServiceAccountCredentials | OAuthRefreshCredentials;
 
 function resolveRootFolderIdFromEnv(): string {
   return (

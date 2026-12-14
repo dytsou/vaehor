@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { driver } from "driver.js";
 import "driver.js/dist/driver.css";
 import "@/app/[locale]/(main)/driver-theme.css";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 export default function TourGuide() {
   const t = useTranslations("TourGuide");

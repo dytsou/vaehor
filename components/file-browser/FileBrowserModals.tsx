@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { UploadCloud, Loader2 } from "lucide-react";
 import type { DriveFile } from "@/lib/drive";
 import type { ActionState, ContextMenuState } from "@/hooks/useFileActions";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 const ModalLoading = () => (
   <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 backdrop-blur-sm">

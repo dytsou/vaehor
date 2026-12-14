@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef } from "react";
 import { useAppStore } from "@/lib/store";
 import { parseDroppedItems, FileEntry } from "@/lib/fileParser";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 import { forEachSequentially } from "@/lib/async-sequence";
 import { runChunkedFileUpload } from "@/hooks/chunked-file-upload";
 import { useNativeUpload } from "@/hooks/use-native-upload";

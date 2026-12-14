@@ -3,7 +3,7 @@ import { getFolderPath } from "@/lib/drive";
 import { listAllFiles } from "@/lib/storage";
 import { ZeeFile } from "@/types/storage";
 import { isProtected } from "@/lib/auth";
-import { Metadata } from "next";
+import type { Metadata } from "next";
 
 export const revalidate = 3600;
 

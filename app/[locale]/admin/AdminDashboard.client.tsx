@@ -26,7 +26,7 @@ import Loading from "@/components/common/Loading";
 import { cn } from "@/lib/utils";
 import type { AdminStats } from "@/lib/adminStats";
 import { getAdminStatsAction } from "@/app/actions/admin";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 import type { AdminDashboardProps } from "@/app/[locale]/admin/_client/admin-dashboard.types";
 import { AdminTabs } from "@/app/[locale]/admin/_client/AdminTabs.client";
 import { AdminSummaryTab } from "@/app/[locale]/admin/_client/AdminSummaryTab.client";

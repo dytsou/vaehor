@@ -9,7 +9,7 @@ import { formatBytes } from "@/lib/utils";
 import { useSession } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 interface TrashedFile {
   id: string;

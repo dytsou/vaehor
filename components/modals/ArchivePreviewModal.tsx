@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import type { DriveFile } from "@/lib/drive";
 import { formatBytes } from "@/lib/utils";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 interface ArchivePreviewModalProps {
   file: DriveFile;

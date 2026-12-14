@@ -9,7 +9,7 @@ import { AnimatePresence } from "framer-motion";
 import { HardDrive } from "lucide-react";
 
 import { useSession } from "@/lib/auth-client";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 const Header = dynamic(() => import("@/components/layout/Header"), {
   ssr: false,

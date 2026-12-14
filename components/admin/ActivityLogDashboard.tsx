@@ -25,7 +25,7 @@ import { format } from "date-fns";
 import { id } from "date-fns/locale";
 import type { ActivityLog, ActivityType } from "@/lib/activityLogger";
 import EmptyState from "@/components/file-browser/EmptyState";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 import { getActivityLogPageAction } from "@/app/actions/admin";
 
 const iconMap: Record<string, React.ElementType> = {

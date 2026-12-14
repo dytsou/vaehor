@@ -1,7 +1,7 @@
 import React, { useRef } from "react";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
 import { FolderSearch, Loader2 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 import FileItem from "../FileItem";
 import EmptyState from "../EmptyState";

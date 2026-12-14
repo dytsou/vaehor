@@ -20,7 +20,7 @@ import MobileBottomNav from "@/components/layout/MobileBottomNav";
 import GlobalDropZone from "@/components/file-browser/GlobalDropZone";
 import { usePathname, useSearchParams } from "next/navigation";
 import Loading from "@/components/common/Loading";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 const Header = dynamic(() => import("@/components/layout/Header"), {
   ssr: false,

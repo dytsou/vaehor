@@ -4,10 +4,10 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useSession } from "@/lib/auth-client";
 import { motion, AnimatePresence } from "framer-motion";
 import { Loader2, ShieldCheck, ShieldOff } from "lucide-react";
-import Image from "next/image";
+import Image from "@/components/common/Image";
 import { useAppStore } from "@/lib/store";
 import { useConfirm } from "@/components/providers/ModalProvider";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 export default function TwoFactorAuthSetup() {
   const [isEnabled, setIsEnabled] = useState<boolean | null>(null);

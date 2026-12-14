@@ -26,7 +26,7 @@ import {
   getGoogleDriveLink,
   cn,
 } from "@/lib/utils";
-import { useTranslations, useLocale } from "next-intl";
+import { useTranslations, useLocale } from "@/lib/i18n";
 import { useAppStore } from "@/lib/store";
 import { useScrollLock } from "@/hooks/useScrollLock";
 import {

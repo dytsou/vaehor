@@ -21,8 +21,7 @@ export type GlobalSearchParams = {
 };
 
 export type GlobalSearchParamsResult =
-  | { ok: true; params: GlobalSearchParams }
-  | { ok: false; error: NextResponse };
+  { ok: true; params: GlobalSearchParams } | { ok: false; error: NextResponse };
 
 const sanitizeString = stripHtmlTags;
 

@@ -5,7 +5,7 @@ import { useAppStore } from "@/lib/store";
 import Link from "next/link";
 import { Pin, Folder, ChevronRight } from "lucide-react";
 import { motion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 export default function PinnedSection() {
   const { pinnedFolders, fetchPinnedFolders, currentFolderId, shareToken } =

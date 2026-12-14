@@ -9,7 +9,7 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { motion } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 interface LocalStorageAuthFormProps {
   isLoading: boolean;

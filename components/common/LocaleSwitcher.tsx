@@ -1,6 +1,6 @@
 "use client";
 
-import { useLocale, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "@/lib/i18n";
 import { usePathname, useRouter } from "next/navigation";
 import { Languages } from "lucide-react";
 import { useTransition } from "react";

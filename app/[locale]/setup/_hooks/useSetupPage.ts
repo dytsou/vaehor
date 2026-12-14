@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAlert } from "@/components/providers/ModalProvider";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 import type {
   OAuthFormData,
   ServiceAccountFormData,

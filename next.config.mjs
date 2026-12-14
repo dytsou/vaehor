@@ -1,8 +1,3 @@
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-
 const securityHeaders = [
   {
     key: "Content-Security-Policy",
@@ -152,6 +147,17 @@ const nextConfig = {
         ],
       },
       {
+        // Optimized images are cacheable per user; the blanket API rule above
+        // would otherwise force every thumbnail to be re-fetched and re-encoded.
+        source: "/api/image",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "private, max-age=3600",
+          },
+        ],
+      },
+      {
         source: "/api/setup/native-callback",
         headers: [
           {
@@ -195,12 +201,10 @@ const nextConfig = {
   },
 
   webpack: (config) => {
-    // vinext preserves resolve.alias from next.config; also documents Next-era
-    // next-intl wiring if anyone reloads this config under webpack.
+    // vinext carries resolve.alias over from next.config.
     config.resolve.alias = {
       ...config.resolve.alias,
       canvas: false,
-      "next-intl/config": path.resolve(__dirname, "i18n/request.ts"),
     };
 
     config.ignoreWarnings = [

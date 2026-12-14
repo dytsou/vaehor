@@ -12,7 +12,7 @@ import {
 import { motion } from "framer-motion";
 import { useAppStore } from "@/lib/store";
 import { signIn } from "@/lib/auth-client";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 import { getErrorMessage } from "@/lib/errors";
 
 async function pollFolderAccess(folderId: string): Promise<boolean> {

@@ -22,7 +22,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 import { BreadcrumbDropdown } from "./BreadcrumbDropdown";
 
 interface FileBrowserHeaderProps {

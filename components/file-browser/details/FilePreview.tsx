@@ -4,7 +4,7 @@ import React from "react";
 import { motion } from "framer-motion";
 import type { DriveFile } from "@/lib/drive";
 import { getIcon } from "@/lib/utils";
-import Image from "next/image";
+import Image from "@/components/common/Image";
 import { itemVariants, contentVariants } from "./DetailComponents";
 
 interface FilePreviewProps {
