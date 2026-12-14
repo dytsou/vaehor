@@ -259,3 +259,11 @@ media-player {
     --media-font-family: inherit;
   }
 }
+
+:root {
+  --primary-rgb: 59, 130, 246;
+}
+
+.dark {
+  --primary-rgb: 59, 130, 246;
+}

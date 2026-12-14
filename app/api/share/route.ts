@@ -14,7 +14,7 @@ import {
 export const POST = createAdminRoute(
   async ({ body, session, request }) => {
     const locale = getShareLocale(request);
-    const t = await getShareTranslator(locale);
+    const t = getShareTranslator(locale);
 
     try {
       const validationError = validateShareCreateRequest(body, t);

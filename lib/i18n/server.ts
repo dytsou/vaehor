@@ -37,16 +37,14 @@ export function getMessagesForLocale(locale: string): Messages {
   return messages;
 }
 
-export async function getMessages(options: {
-  locale: string;
-}): Promise<Messages> {
+export function getMessages(options: { locale: string }): Messages {
   return getMessagesForLocale(options.locale);
 }
 
-export async function getTranslations(options: {
+export function getTranslations(options: {
   locale: string;
   namespace?: string;
-}): Promise<Translator> {
+}): Translator {
   return createTranslator({
     messages: getMessagesForLocale(options.locale),
     namespace: options.namespace,
