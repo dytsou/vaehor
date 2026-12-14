@@ -14,7 +14,7 @@ import {
   AlertCircle,
   PieChart as PieChartIcon,
 } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 const StorageUsageChart = dynamic(
   () => import("@/components/charts/StorageUsageChart"),

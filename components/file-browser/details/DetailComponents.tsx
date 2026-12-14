@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { motion, Variants } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 export const itemVariants: Variants = {
   hidden: { opacity: 0, y: 20, scale: 0.95 },

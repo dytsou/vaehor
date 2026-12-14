@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useRef, useState, useEffect } from "react";
-import Image from "next/image";
+import Image from "@/components/common/Image";
 import { Loader2, Download, Eye } from "lucide-react";
 import { getIcon, getLanguageFromFilename } from "@/lib/utils";
 import dynamic from "next/dynamic";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 import { OfficeViewer } from "./OfficeViewer";
 const CodeViewer = dynamic(() => import("./CodeViewer"));
 

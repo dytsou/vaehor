@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { signOut } from "@/lib/auth-client";
 import { notifyZeeMobileLogout } from "@/lib/mobile-bridge";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 export default function CommandPalette() {
   const router = useRouter();

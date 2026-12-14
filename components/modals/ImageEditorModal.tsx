@@ -6,7 +6,7 @@ import { X, RotateCw, Loader2, Save } from "lucide-react";
 import { useAppStore } from "@/lib/store";
 import type { DriveFile } from "@/lib/drive";
 import { useScrollLock } from "@/hooks/useScrollLock";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 interface ImageEditorModalProps {
   file: DriveFile;

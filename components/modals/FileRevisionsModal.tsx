@@ -6,7 +6,7 @@ import { X, History, Download, Clock, User, Loader2 } from "lucide-react";
 import { formatBytes } from "@/lib/utils";
 import { useAppStore } from "@/lib/store";
 import { useScrollLock } from "@/hooks/useScrollLock";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 interface DriveRevision {
   id: string;

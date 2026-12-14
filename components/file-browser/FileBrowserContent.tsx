@@ -56,7 +56,7 @@ interface FileBrowserContentProps {
   error: RequestError | null;
 }
 
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 export default function FileBrowserContent(
   props: Readonly<FileBrowserContentProps>,

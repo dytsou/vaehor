@@ -55,6 +55,7 @@ export default defineConfig({
       "node_modules",
       ".next/**",
       "e2e/**",
+      "dist/**",
       "apps/mobile/node_modules/**",
       "apps/mobile/__tests__/app-shell.test.tsx",
       "apps/mobile/__tests__/container-preview.test.tsx",

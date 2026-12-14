@@ -9,7 +9,7 @@ import UserFolderAccessManager from "@/components/admin/UserFolderAccessManager"
 import ManualDrivesManager from "@/components/admin/ManualDrivesManager";
 import type { AccessRequestRecord } from "@/lib/link-payloads";
 import { FolderLock, HardDrive, Network, ShieldCheck } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 export function AdminSecurityTab(
   props: Readonly<{

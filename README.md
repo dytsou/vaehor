@@ -686,7 +686,7 @@ Import `docs/api/openapi.yaml` into Swagger UI / Postman. Mobile OAuth routes ar
 
 ## 🌍 Internationalization (i18n)
 
-vaehor supports multiple languages via `next-intl`:
+vaehor supports multiple languages through its built-in catalog layer (`lib/i18n`, messages in `messages/*.json`, missing keys fall back to English):
 
 | Language                 | Code    | Status      |
 | ------------------------ | ------- | ----------- |
@@ -961,7 +961,7 @@ See the [LICENSE](LICENSE) file for full details.
 
 - [vinext](https://github.com/cloudflare/vinext) — Vite-based App Router toolchain
 - [Better Auth](https://www.better-auth.com/) — Authentication
-- [VidStack](https://www.vidstack.io/) — Video player components
+- [Video.js](https://videojs.org/) — Video player components
 - [Radix UI](https://www.radix-ui.com/) — Accessible UI primitives
 - [TanStack](https://tanstack.com/) — React Query & Virtual
 - [Framer Motion](https://www.framer.com/motion/) — Animation library

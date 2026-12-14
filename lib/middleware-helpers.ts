@@ -3,7 +3,7 @@ import { jwtVerify } from "jose";
 import { checkAuth, handleAuthRedirect } from "@/lib/auth-check";
 import { getRootFolderId } from "@/lib/config";
 
-type IntlMiddleware = (request: NextRequest) => Response | Promise<Response>;
+type LocaleMiddleware = (request: NextRequest) => Response | Promise<Response>;
 
 export function continueApiRoute(): NextResponse {
   return NextResponse.next();
@@ -11,9 +11,9 @@ export function continueApiRoute(): NextResponse {
 
 export function continuePageRoute(
   request: NextRequest,
-  intlMiddleware: IntlMiddleware,
+  localeMiddleware: LocaleMiddleware,
 ): Response | Promise<Response> {
-  return intlMiddleware(request);
+  return localeMiddleware(request);
 }
 
 function shareTokenExpiredPageResponse(request: NextRequest): NextResponse {
@@ -70,7 +70,7 @@ export async function validateShareTokenForPage(
   request: NextRequest,
   shareToken: string,
   pathname: string,
-  intlMiddleware: IntlMiddleware,
+  localeMiddleware: LocaleMiddleware,
 ) {
   try {
     const authError = await assertShareTokenAccess(
@@ -79,7 +79,7 @@ export async function validateShareTokenForPage(
       pathname,
     );
     if (authError) return authError;
-    return continuePageRoute(request, intlMiddleware);
+    return continuePageRoute(request, localeMiddleware);
   } catch {
     return shareTokenExpiredPageResponse(request);
   }
@@ -99,12 +99,12 @@ export async function validateFolderTokenForApi(
 export async function validateFolderTokenForPage(
   request: NextRequest,
   currentFolderId: string,
-  intlMiddleware: IntlMiddleware,
+  localeMiddleware: LocaleMiddleware,
 ) {
   return validateFolderTokenResponse(
     request,
     currentFolderId,
-    continuePageRoute(request, intlMiddleware),
+    continuePageRoute(request, localeMiddleware),
   );
 }
 

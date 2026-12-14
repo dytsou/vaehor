@@ -4,7 +4,7 @@ import { Home, Star, ShieldCheck, HardDrive, Server } from "lucide-react";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/lib/store";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 export default function MobileBottomNav() {
   const t = useTranslations("MobileBottomNav");

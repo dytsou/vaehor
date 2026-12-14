@@ -1,7 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 import { TreeNode } from "./TreeNode";
 import { TreeContext } from "./tree-context";
 import NavSection from "./NavSection";

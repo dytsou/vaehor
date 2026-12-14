@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import Image from "@/components/common/Image";
 import { Folder, Loader2 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 

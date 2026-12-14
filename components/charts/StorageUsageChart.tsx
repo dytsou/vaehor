@@ -1,6 +1,6 @@
 import React from "react";
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from "recharts";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 import { formatBytes } from "@/lib/utils";
 
 interface BreakdownItem {

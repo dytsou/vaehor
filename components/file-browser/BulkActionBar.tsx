@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useConfirm } from "@/components/providers/ModalProvider";
 import MoveModal from "@/components/modals/MoveModal";
 import { cn } from "@/lib/utils";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 import { getErrorMessage } from "@/lib/errors";
 import { forEachSequentially } from "@/lib/async-sequence";
 

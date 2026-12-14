@@ -3,8 +3,8 @@ import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { signIn } from "@/lib/auth-client";
 import { User, LockKeyhole } from "lucide-react";
-import Image from "next/image";
-import { useTranslations } from "next-intl";
+import Image from "@/components/common/Image";
+import { useTranslations } from "@/lib/i18n";
 
 type LoginMessage = {
   type: "error" | "info" | "success";

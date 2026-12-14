@@ -2,7 +2,7 @@
 
 import { LayoutGrid, List as ListIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 interface ViewToggleProps {
   currentView: "list" | "grid";

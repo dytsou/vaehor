@@ -1,7 +1,7 @@
 import type { DriveFile } from "@/lib/drive";
 import { memo } from "react";
 import { motion, type Variants } from "framer-motion";
-import { useTranslations, useFormatter } from "next-intl";
+import { useTranslations, useFormatter } from "@/lib/i18n";
 import type {
   BrowserFile,
   FileBrowserActionEvent,

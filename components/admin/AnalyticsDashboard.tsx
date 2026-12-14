@@ -21,7 +21,7 @@ import {
   HardDrive,
 } from "lucide-react";
 import type { AnalyticsData } from "@/lib/analyticsTracker";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 import { getAdminAnalyticsAction } from "@/app/actions/admin";
 
 const PageViewsChart = dynamic(

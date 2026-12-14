@@ -3,7 +3,7 @@ import { motion, Variants } from "framer-motion";
 import { cn, getIcon } from "@/lib/utils";
 import type { DriveFile } from "@/lib/drive";
 import { useAppStore } from "@/lib/store";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 import type {
   BrowserFile,
   FileBrowserActionEvent,

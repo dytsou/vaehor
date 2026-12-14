@@ -14,7 +14,7 @@ import {
   Trash2,
   Upload,
 } from "lucide-react";
-import { useTranslations, useFormatter } from "next-intl";
+import { useTranslations, useFormatter } from "@/lib/i18n";
 import SubtitleSelectorModal from "../modals/SubtitleSelectorModal";
 import { srtToVtt } from "@/lib/subtitleUtils";
 import type { SubtitleTrack } from "@/lib/subtitles";

@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { AlertTriangle } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 interface DeleteConfirmProps {
   itemName: string;

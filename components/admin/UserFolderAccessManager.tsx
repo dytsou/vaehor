@@ -21,7 +21,7 @@ import {
 import { format } from "date-fns";
 import { id as localeId } from "date-fns/locale";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 import { getErrorMessage } from "@/lib/errors";
 import {
   addUserAccessPermissionAction,

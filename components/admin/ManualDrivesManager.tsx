@@ -18,7 +18,7 @@ import {
   FolderInput,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 import { getErrorMessage } from "@/lib/errors";
 import {
   createManualDriveAction,

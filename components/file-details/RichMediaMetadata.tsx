@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/common/Image";
 import { Star, Calendar, User, Film } from "lucide-react";
 import { motion } from "framer-motion";
 import type { TMDBMetadata } from "@/lib/tmdb";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 interface RichMediaMetadataProps {
   filename: string;

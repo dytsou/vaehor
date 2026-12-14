@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 import { useSetupPage } from "./_hooks/useSetupPage";
 import { SetupStepContent } from "./_components/SetupStepContent";
 import { SetupStepIndicator } from "./_components/SetupStepIndicator";

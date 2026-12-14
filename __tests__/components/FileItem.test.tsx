@@ -80,7 +80,7 @@ vi.mock("next/navigation", () => ({
   }),
 }));
 
-vi.mock("next-intl", () => ({
+vi.mock("@/lib/i18n", () => ({
   useTranslations: () => (key: string) => key,
   useFormatter: () => ({
     dateTime: () => "Jan 15, 2024",

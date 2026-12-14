@@ -201,8 +201,7 @@ describe("app/api/share POST", () => {
 
     expect(response.status).toBe(400);
     await expect(response.json()).resolves.toEqual({
-      error:
-        "Format expiresIn tidak valid. Gunakan format seperti: 1h, 7d, 30d",
+      error: "Format expiresIn tidak valid. Gunakan format: 1h, 7d, 30d",
     });
   });
 

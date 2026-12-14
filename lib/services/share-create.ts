@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server";
 import type { AppSession } from "@/auth";
 import { SignJWT, decodeJwt } from "jose";
 import crypto from "node:crypto";
-import { getTranslations } from "next-intl/server";
+import { getTranslations } from "@/lib/i18n/server";
 import { kv } from "@/lib/kv";
 import { db } from "@/lib/db";
 import type { ShareLink } from "@/lib/store";

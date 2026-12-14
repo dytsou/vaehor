@@ -25,8 +25,7 @@ export type FolderSearchParams = {
 };
 
 export type FolderSearchParamsResult =
-  | { ok: true; params: FolderSearchParams }
-  | { ok: false; error: NextResponse };
+  { ok: true; params: FolderSearchParams } | { ok: false; error: NextResponse };
 
 const sanitizeString = stripHtmlTags;
 

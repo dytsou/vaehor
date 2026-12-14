@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import createMiddleware from "next-intl/middleware";
+import { localeRoutingMiddleware } from "@/lib/i18n/routing";
 import { checkAuth, handleAuthRedirect } from "@/lib/auth-check";
 import {
   checkRateLimit,
@@ -18,18 +18,9 @@ import {
   validateFolderTokenForPage,
   handleFindPath,
 } from "@/lib/middleware-helpers";
-import {
-  DEFAULT_LOCALE,
-  LOCALES,
-  stripLocaleFromPathname,
-} from "@/lib/i18n-config";
+import { DEFAULT_LOCALE, stripLocaleFromPathname } from "@/lib/i18n-config";
 
-// next-intl types NextRequest from nested `next`; vinext ships its own.
-const intlMiddleware = createMiddleware({
-  locales: [...LOCALES],
-  defaultLocale: DEFAULT_LOCALE,
-  localePrefix: "always",
-}) as unknown as (request: NextRequest) => NextResponse | Promise<NextResponse>;
+const localeMiddleware = localeRoutingMiddleware;
 
 const PUBLIC_PATHS = new Set(["/login", "/verify-2fa", "/setup", "/request"]);
 const PUBLIC_API_PREFIXES = [
@@ -40,6 +31,7 @@ const PUBLIC_API_PREFIXES = [
   "/api/folderpath",
   "/api/tags",
   "/api/download",
+  "/api/image",
   "/api/proxy-image",
   "/api/admin/analytics/track",
   "/api/health",
@@ -47,7 +39,7 @@ const PUBLIC_API_PREFIXES = [
   "/api/mobile",
 ];
 
-type IntlMiddleware = (request: NextRequest) => Response | Promise<Response>;
+type LocaleMiddleware = (request: NextRequest) => Response | Promise<Response>;
 
 interface ProxyRouteContext {
   pathname: string;
@@ -132,7 +124,7 @@ function handleSetupWhenUnconfigured(
   if (isSetupPage) {
     return context.isApi
       ? continueApiRoute()
-      : continuePageRoute(request, intlMiddleware);
+      : continuePageRoute(request, localeMiddleware);
   }
 
   return NextResponse.redirect(new URL("/setup", request.url));
@@ -231,7 +223,7 @@ function resolveCurrentFolderId(
 async function validateFolderAccessIfNeeded(
   request: NextRequest,
   context: ProxyRouteContext,
-  intlHandler: IntlMiddleware,
+  localeHandler: LocaleMiddleware,
 ): Promise<Response | null> {
   const currentFolderId = resolveCurrentFolderId(request, context);
   if (!currentFolderId) {
@@ -240,7 +232,7 @@ async function validateFolderAccessIfNeeded(
 
   return context.isApi
     ? validateFolderTokenForApi(request, currentFolderId)
-    : validateFolderTokenForPage(request, currentFolderId, intlHandler);
+    : validateFolderTokenForPage(request, currentFolderId, localeHandler);
 }
 
 function enforceFinalAuthCheck(
@@ -266,7 +258,7 @@ async function handleExplicitPublicRoute(
   }
   return context.isApi
     ? continueApiRoute()
-    : continuePageRoute(request, intlMiddleware);
+    : continuePageRoute(request, localeMiddleware);
 }
 
 function handleShareTokenRoute(
@@ -280,7 +272,7 @@ function handleShareTokenRoute(
         request,
         shareToken,
         context.pathname,
-        intlMiddleware,
+        localeMiddleware,
       );
 }
 
@@ -293,7 +285,7 @@ function finishProxyRoute(
   }
   return context.isApi
     ? continueApiRoute()
-    : continuePageRoute(request, intlMiddleware);
+    : continuePageRoute(request, localeMiddleware);
 }
 
 export async function proxy(request: NextRequest) {
@@ -336,7 +328,7 @@ export async function proxy(request: NextRequest) {
   const folderResponse = await validateFolderAccessIfNeeded(
     request,
     context,
-    intlMiddleware,
+    localeMiddleware,
   );
   if (folderResponse) {
     return folderResponse;

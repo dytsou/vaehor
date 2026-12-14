@@ -5,11 +5,7 @@ import { ServiceAccountSetupStep } from "./ServiceAccountSetupStep";
 import { SetupSummaryStep } from "./SetupSummaryStep";
 
 type SetupView =
-  | "serviceAccount"
-  | "oauthCredentials"
-  | "oauthConfirm"
-  | "summary"
-  | null;
+  "serviceAccount" | "oauthCredentials" | "oauthConfirm" | "summary" | null;
 
 function resolveSetupView(state: SetupPageState): SetupView {
   if (state.showSummary) return "summary";

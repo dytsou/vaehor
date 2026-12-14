@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Keyboard, Command, Search, Delete, Edit2 } from "lucide-react";
 import { useScrollLock } from "@/hooks/useScrollLock";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 function CloseHintBold(chunks: ReactNode) {
   return <kbd className="font-bold">{chunks}</kbd>;

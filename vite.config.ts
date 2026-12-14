@@ -7,10 +7,6 @@ export default defineConfig({
   legacy: {
     inconsistentCjsInterop: true,
   },
-  optimizeDeps: {
-    // vinext warning: NextIntlClientProvider was inconsistently optimized
-    exclude: ["next-intl"],
-  },
   // jwa → buffer-equal-constant-time expects Node Buffer; keep those pkgs external
   // so they load in Node instead of a Buffer-less SSR bundle.
   ssr: {

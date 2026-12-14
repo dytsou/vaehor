@@ -1,4 +1,5 @@
-/// <reference types="vinext/types" />
-import "vinext/types/augmentations";
+import "vinext/types";
+import "./.next/types/routes.d.ts";
 
-// vinext sole toolchain — do not reintroduce Next CLI typegen.
+// NOTE: This file should not be edited
+// see https://nextjs.org/docs/app/api-reference/config/typescript for more information.

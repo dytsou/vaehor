@@ -9,7 +9,7 @@ import type { DriveFile } from "@/lib/drive";
 import { motion } from "framer-motion";
 import { StarOff, LogIn } from "lucide-react";
 import EmptyState from "@/components/file-browser/EmptyState";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { getFavorites } from "@/app/actions/favorites";
 

@@ -52,8 +52,7 @@ type ValidationIssue = {
 };
 
 type AdminCredentialResult =
-  | { ok: true }
-  | { ok: false; issue: ValidationIssue };
+  { ok: true } | { ok: false; issue: ValidationIssue };
 
 function shouldSkipEnvValidation(): boolean {
   return (

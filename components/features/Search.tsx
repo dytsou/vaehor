@@ -14,7 +14,7 @@ import {
   File,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 
 interface SearchProps {
   onSearchClose?: () => void;

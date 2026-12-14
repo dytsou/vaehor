@@ -11,7 +11,7 @@ import {
 import { useAppStore } from "@/lib/store";
 import { Loader2, Trash2, UserPlus, Users } from "lucide-react";
 import React, { useState } from "react";
-import { useTranslations } from "next-intl";
+import { useTranslations } from "@/lib/i18n";
 import { useRouter } from "next/navigation";
 
 export function AdminUsersTab(props: Readonly<{ sessionEmail: string }>) {
