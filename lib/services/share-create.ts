@@ -121,14 +121,12 @@ function interpolate(
   });
 }
 
-export async function getShareTranslator(
-  locale: string,
-): Promise<ShareTranslator> {
+export function getShareTranslator(locale: string): ShareTranslator {
   const fallbackMessages =
     locale === "id" ? SHARE_MESSAGES_ID : SHARE_MESSAGES_EN;
 
   try {
-    const translator = await getTranslations({
+    const translator = getTranslations({
       locale,
       namespace: "Api.Share",
     });

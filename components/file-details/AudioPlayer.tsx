@@ -169,16 +169,6 @@ export default function AudioPlayer({
           <Loader2 size={48} className="text-primary animate-spin" />
         </div>
       )}
-
-      <style jsx global>{`
-        :root {
-          --primary-rgb:
-            59, 130, 246; /* Default blue, will be overridden by theme if needed */
-        }
-        .dark {
-          --primary-rgb: 59, 130, 246;
-        }
-      `}</style>
     </div>
   );
 }

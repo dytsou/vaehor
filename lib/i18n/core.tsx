@@ -20,8 +20,8 @@ export interface Translator {
   rich(key: string, values?: RichValues): React.ReactNode;
 }
 
-const PLACEHOLDER = /\{([A-Za-z_][A-Za-z0-9_]*)\}/g;
-const RICH_TAG = /<([A-Za-z][A-Za-z0-9_-]*)>([\s\S]*?)<\/\1>/;
+const PLACEHOLDER = /\{([A-Za-z_]\w*)\}/g;
+const RICH_TAG = /<([A-Za-z][\w-]*)>([\s\S]*?)<\/\1>/;
 
 function lookup(messages: Messages, path: string): string | undefined {
   let current: unknown = messages;

@@ -212,7 +212,7 @@ export default async function FilePage(
 ) {
   const params = await props.params;
   const searchParams = await props.searchParams;
-  const t = await getTranslations({
+  const t = getTranslations({
     locale: params.locale,
     namespace: "FilePage",
   });

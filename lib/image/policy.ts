@@ -12,7 +12,9 @@ export const IMAGE_SIZES = [16, 32, 48, 64, 96, 128, 256, 384];
 export const ALLOWED_WIDTHS: readonly number[] = [
   ...DEVICE_SIZES,
   ...IMAGE_SIZES,
-].sort((a, b) => a - b);
+].toSorted((a, b) => a - b);
+const ALLOWED_WIDTH_SET = new Set(ALLOWED_WIDTHS);
+const LARGEST_ALLOWED_WIDTH = Math.max(...ALLOWED_WIDTHS);
 
 export const DEFAULT_QUALITY = 75;
 export const IMAGE_ROUTE = "/api/image";
@@ -27,8 +29,8 @@ const REMOTE_HOST_SUFFIXES = [
 ] as const;
 
 /** Same-origin sources that are safe to proxy (they carry the user's own cookies). */
-const SAME_ORIGIN_EXACT_PATHS = ["/api/download"] as const;
-const SAME_ORIGIN_PREFIXES = ["/icons/"] as const;
+const SAME_ORIGIN_EXACT_PATHS = new Set(["/api/download"]);
+const SAME_ORIGIN_PREFIXES = ["/icons/"];
 
 const PLACEHOLDER_ORIGIN = "https://same-origin.invalid";
 
@@ -41,8 +43,7 @@ export type ImageRequest = {
 /** Picks the smallest allowed width that covers `requested` (clamped to the largest). */
 export function pickAllowedWidth(requested: number): number {
   return (
-    ALLOWED_WIDTHS.find((width) => width >= requested) ??
-    ALLOWED_WIDTHS[ALLOWED_WIDTHS.length - 1]
+    ALLOWED_WIDTHS.find((width) => width >= requested) ?? LARGEST_ALLOWED_WIDTH
   );
 }
 
@@ -61,7 +62,7 @@ export function isAllowedSameOriginImagePath(src: string): boolean {
 
   const { pathname } = url;
   return (
-    SAME_ORIGIN_EXACT_PATHS.includes(pathname as never) ||
+    SAME_ORIGIN_EXACT_PATHS.has(pathname) ||
     SAME_ORIGIN_PREFIXES.some((prefix) => pathname.startsWith(prefix))
   );
 }
@@ -112,7 +113,7 @@ export function parseImageRequest(
   const widthParam = params.get("w") ?? "";
   if (!/^\d+$/.test(widthParam)) return null;
   const width = Number(widthParam);
-  if (!ALLOWED_WIDTHS.includes(width)) return null;
+  if (!ALLOWED_WIDTH_SET.has(width)) return null;
 
   const qualityParam = params.get("q") ?? String(DEFAULT_QUALITY);
   if (!/^\d+$/.test(qualityParam)) return null;

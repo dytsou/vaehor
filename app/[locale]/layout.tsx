@@ -86,7 +86,7 @@ export default async function RootLayout({
     notFound();
   }
 
-  const messages = await getMessages({ locale });
+  const messages = getMessages({ locale });
 
   return (
     <html lang={locale} suppressHydrationWarning>
