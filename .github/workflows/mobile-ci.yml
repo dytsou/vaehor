@@ -42,7 +42,7 @@ jobs:
 
       - uses: ./.github/actions/setup-project
         with:
-          node-version: "26"
+          node-version: "26.15.1"
 
       - name: Typecheck workspace and mobile app
         run: pnpm typecheck

@@ -30,7 +30,7 @@ services:
       retries: 5
 
   vaehor-dev:
-    image: node:26-alpine
+    image: node:26.15.1-alpine
     container_name: vaehor-dev
     working_dir: /app
     restart: always
