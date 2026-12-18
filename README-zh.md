@@ -214,12 +214,12 @@ flowchart TB
 
 ### 先決條件
 
-| 需求                                                    | 版本         | 必要性        |
-| ------------------------------------------------------- | ------------ | ------------- |
-| [Docker](https://docs.docker.com/get-docker/) + Compose | 最新         | ✅ 必要       |
-| [Git](https://git-scm.com/)                             | 最新         | ✅ 必要       |
-| [Node.js](https://nodejs.org/) + pnpm                   | 24–25.x／11+ | 🔶 僅本機開發 |
-| Google Cloud 專案                                       | —            | ✅ 必要       |
+| 需求                                                    | 版本           | 必要性        |
+| ------------------------------------------------------- | -------------- | ------------- |
+| [Docker](https://docs.docker.com/get-docker/) + Compose | 最新           | ✅ 必要       |
+| [Git](https://git-scm.com/)                             | 最新           | ✅ 必要       |
+| [Node.js](https://nodejs.org/) + pnpm                   | >=26.15.1／11+ | 🔶 僅本機開發 |
+| Google Cloud 專案                                       | —              | ✅ 必要       |
 
 ### 🐳 Docker 快速啟動（建議）
 
