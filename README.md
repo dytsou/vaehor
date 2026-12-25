@@ -1,24 +1,10 @@
 <div align="center">
-  <a href="https://github.com/dytsou/vaehor">
-    <img src="design/vaehor-lockup.svg" alt="vaehor" width="130">
+  <a href="https://github.com/dytsou/vaehor" target="_blank" rel="noopener noreferrer">
+    <img
+      src="design/social-preview.svg"
+    />
   </a>
-
-  <p align="center">
-    <strong>Self-Hosted Google Drive Explorer, Media Gallery & Streaming Server</strong>
-  </p>
-
-  <p align="center">
-    Transform your Google Drive into a professional file manager, media gallery, and streaming server.<br>
-    <strong>Shared Drive</strong> management · <strong>Video Streaming</strong> · <strong>Mobile App</strong> · <strong>Share Links</strong>
-  </p>
-
-  <div align="center">
-    <a href="https://zee-index.duckdns.org"><img src="https://img.shields.io/badge/🔴_Live_Demo-Visit-FF4444?style=for-the-badge" alt="Live Demo" /></a>
-    <a href="https://github.com/dytsou/vaehor/issues"><img src="https://img.shields.io/badge/🐛_Report_Bug-Issues-FFA500?style=for-the-badge" alt="Report Bug" /></a>
-    <a href="https://github.com/dytsou/vaehor/pulls"><img src="https://img.shields.io/badge/✨_Feature_Request-PRs-28A745?style=for-the-badge" alt="Feature Request" /></a>
-  </div>
-
-  <br />
+</div>
 
   <div align="center">
     <img src="https://img.shields.io/badge/vinext-Vite-646CFF?style=flat-square&logo=vite&logoColor=white" alt="vinext" />
@@ -39,25 +25,25 @@
 
 ---
 
-## 📑 Table of Contents
+## Table of Contents
 
 <details>
 <summary>Click to expand</summary>
 
-- [📑 Table of Contents](#-table-of-contents)
-- [🌟 Key Features](#-key-features)
-  - [⚡ Performance \& UI](#-performance--ui)
-  - [🎬 Media \& File Previews](#-media--file-previews)
-  - [🛡️ Security \& Access Control](#️-security--access-control)
-  - [🗂️ Drive Management](#️-drive-management)
-  - [🛠️ Admin Dashboard](#️-admin-dashboard)
-  - [📱 Mobile (React Native)](#-mobile-react-native)
-- [🛠️ Tech Stack](#️-tech-stack)
-- [🏗 Architecture Overview](#-architecture-overview)
-- [🚀 Getting Started](#-getting-started)
+- [Table of Contents](#table-of-contents)
+- [Key Features](#key-features)
+  - [Performance \& UI](#performance--ui)
+  - [Media \& File Previews](#media--file-previews)
+  - [Security \& Access Control](#security--access-control)
+  - [Drive Management](#drive-management)
+  - [Admin Dashboard](#admin-dashboard)
+  - [Mobile (React Native)](#mobile-react-native)
+- [Tech Stack](#tech-stack)
+- [Architecture Overview](#architecture-overview)
+- [Getting Started](#getting-started)
   - [Prerequisites](#prerequisites)
-  - [🐳 Quick Start with Docker (Recommended)](#-quick-start-with-docker-recommended)
-  - [💻 Local Development](#-local-development)
+  - [Quick Start with Docker (Recommended)](#quick-start-with-docker-recommended)
+  - [Local Development](#local-development)
 - [Google Cloud Setup](#google-cloud-setup)
   - [1. Create a Google Cloud Project](#1-create-a-google-cloud-project)
   - [2. Enable Google Drive API](#2-enable-google-drive-api)
@@ -66,42 +52,42 @@
   - [5. Connect Google Drive (choose one)](#5-connect-google-drive-choose-one)
     - [Option A — Service account (recommended)](#option-a--service-account-recommended)
     - [Option B — OAuth refresh token (legacy)](#option-b--oauth-refresh-token-legacy)
-- [⚙️ Environment Variables](#️-environment-variables)
+- [Environment Variables](#environment-variables)
   - [Required Variables](#required-variables)
   - [Google Drive auth (pick one)](#google-drive-auth-pick-one)
   - [Database \& Cache](#database--cache)
   - [Optional Variables](#optional-variables)
   - [Email Configuration (Optional)](#email-configuration-optional)
-- [📦 Deployment Guide](#-deployment-guide)
+- [Deployment Guide](#deployment-guide)
   - [VPS / DigitalOcean](#vps--digitalocean)
   - [Automatic HTTPS with DuckDNS + Traefik](#automatic-https-with-duckdns--traefik)
   - [Mobile app (React Native)](#mobile-app-react-native)
   - [Other Platforms](#other-platforms)
-- [🔐 Security](#-security)
+- [Security](#security)
   - [Authentication \& Authorization](#authentication--authorization)
   - [Roles \& Permissions](#roles--permissions)
   - [Password Hashing (bcrypt)](#password-hashing-bcrypt)
   - [Mobile OAuth](#mobile-oauth)
   - [Security Headers \& CSP](#security-headers--csp)
-- [📖 API Reference](#-api-reference)
-- [⌨️ Keyboard Shortcuts](#️-keyboard-shortcuts)
-- [🌍 Internationalization (i18n)](#-internationalization-i18n)
-- [📂 Project Structure](#-project-structure)
-- [🧪 Testing](#-testing)
+- [API Reference](#api-reference)
+- [Keyboard Shortcuts](#keyboard-shortcuts)
+- [Internationalization (i18n)](#internationalization-i18n)
+- [Project Structure](#project-structure)
+- [Testing](#testing)
   - [Unit Tests (Vitest)](#unit-tests-vitest)
   - [End-to-End Tests (Playwright)](#end-to-end-tests-playwright)
-- [⚠️ Troubleshooting](#️-troubleshooting)
-- [🤝 Contributing](#-contributing)
-- [📜 License](#-license)
-- [🙏 Acknowledgments](#-acknowledgments)
+- [Troubleshooting](#troubleshooting)
+- [Contributing](#contributing)
+- [License](#license)
+- [Acknowledgments](#acknowledgments)
 
 </details>
 
 ---
 
-## 🌟 Key Features
+## Key Features
 
-### ⚡ Performance & UI
+### Performance & UI
 
 | Feature                   | Description                                                                        |
 | ------------------------- | ---------------------------------------------------------------------------------- |
@@ -112,7 +98,7 @@
 | **PWA Support**           | Installable Progressive Web App (shell/asset caching; Drive content needs network) |
 | **Dark/Light Mode**       | Automatic theme detection with manual toggle                                       |
 
-### 🎬 Media & File Previews
+### Media & File Previews
 
 | Feature             | Description                                                       |
 | ------------------- | ----------------------------------------------------------------- |
@@ -126,7 +112,7 @@
 | **Archive Preview** | Browse ZIP contents without downloading                           |
 | **Ebook Reader**    | Read ePub files in-browser                                        |
 
-### 🛡️ Security & Access Control
+### Security & Access Control
 
 | Feature               | Description                                                             |
 | --------------------- | ----------------------------------------------------------------------- |
@@ -138,7 +124,7 @@
 | **CSP Headers**       | Content Security Policy, HSTS, X-Frame-Options, and more                |
 | **bcrypt Passwords**  | Timing-safe password comparison with bcrypt hashing                     |
 
-### 🗂️ Drive Management
+### Drive Management
 
 | Feature                 | Description                                             |
 | ----------------------- | ------------------------------------------------------- |
@@ -150,7 +136,7 @@
 | **Drag & Drop**         | Move files between folders via drag and drop            |
 | **Bulk Operations**     | Multi-select, bulk download (ZIP), bulk delete          |
 
-### 🛠️ Admin Dashboard
+### Admin Dashboard
 
 | Feature             | Description                                       |
 | ------------------- | ------------------------------------------------- |
@@ -162,7 +148,7 @@
 | **System Health**   | Monitor database, Redis, API health               |
 | **File Request**    | Create public upload links                        |
 
-### 📱 Mobile (React Native)
+### Mobile (React Native)
 
 | Feature           | Description                                                                    |
 | ----------------- | ------------------------------------------------------------------------------ |
@@ -174,7 +160,7 @@ See [Deployment → Mobile app](#mobile-app-react-native) and [docs/mobile/](doc
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 <table>
 <tr><th>Layer</th><th>Technology</th><th>Purpose</th></tr>
@@ -195,32 +181,32 @@ See [Deployment → Mobile app](#mobile-app-react-native) and [docs/mobile/](doc
 
 ---
 
-## 🏗 Architecture Overview
+## Architecture Overview
 
 ```mermaid
 flowchart TB
-    subgraph CLIENT["🌐 Web Browser"]
+    subgraph CLIENT["Web Browser"]
         A["React 19 + vinext (Vite)\nApp Router · Zustand · TanStack Query"]
     end
 
-    subgraph MOBILE["📱 React Native Mobile App"]
+    subgraph MOBILE["React Native Mobile App"]
         M["Expo development build\nNative routes · Native networking"]
     end
 
-    subgraph TRAEFIK["🔒 Traefik Reverse Proxy"]
+    subgraph TRAEFIK["Traefik Reverse Proxy"]
         B["Auto-HTTPS · Let's Encrypt\n:443 → :3000"]
     end
 
-    subgraph APP["⚡ vaehor Application"]
+    subgraph APP["vaehor Application"]
         C["API Routes"]
         D["proxy.ts\nAuth · i18n · Rate Limit"]
         E["Server Components\nStreaming SSR"]
     end
 
-    subgraph SERVICES["📦 Backend Services"]
-        F[("🐘 PostgreSQL 16\nUsers · Shares\nActivity · Config")]
-        G[("🔴 Redis 7\nCache · KV Store\nRate Limiting")]
-        H["☁️ Google Drive API v3\nFiles · Streaming\nMetadata"]
+    subgraph SERVICES["Backend Services"]
+        F[("PostgreSQL 16\nUsers · Shares\nActivity · Config")]
+        G[("Redis 7\nCache · KV Store\nRate Limiting")]
+        H["Google Drive API v3\nFiles · Streaming\nMetadata"]
     end
 
     CLIENT <-->|HTTPS| TRAEFIK
@@ -241,18 +227,18 @@ flowchart TB
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
-| Requirement                                                    | Version         | Required              |
-| -------------------------------------------------------------- | --------------- | --------------------- |
-| [Docker](https://docs.docker.com/get-docker/) + Docker Compose | Latest          | ✅ Yes                |
-| [Git](https://git-scm.com/)                                    | Latest          | ✅ Yes                |
-| [Node.js](https://nodejs.org/) + pnpm                          | >=26.15.1 / 11+ | 🔶 Only for local dev |
-| Google Cloud Project                                           | —               | ✅ Yes                |
+| Requirement                                                    | Version         | Required           |
+| -------------------------------------------------------------- | --------------- | ------------------ |
+| [Docker](https://docs.docker.com/get-docker/) + Docker Compose | Latest          | Yes                |
+| [Git](https://git-scm.com/)                                    | Latest          | Yes                |
+| [Node.js](https://nodejs.org/) + pnpm                          | >=26.15.1 / 11+ | Only for local dev |
+| Google Cloud Project                                           | —               | Yes                |
 
-### 🐳 Quick Start with Docker (Recommended)
+### Quick Start with Docker (Recommended)
 
 The fastest way to get vaehor running with **PostgreSQL**, **Redis**, **auto-HTTPS**, all preconfigured:
 
@@ -289,11 +275,11 @@ docker compose up -d --build
 # Stop all services
 docker compose down
 
-# Stop and remove all data (⚠️ destructive)
+# Stop and remove all data (destructive)
 docker compose down -v
 ```
 
-### 💻 Local Development
+### Local Development
 
 For contributors or those who prefer local development with hot reload:
 
@@ -412,7 +398,7 @@ If both a service account **and** `GOOGLE_REFRESH_TOKEN` are set, the app **pref
 
 ---
 
-## ⚙️ Environment Variables
+## Environment Variables
 
 ### Required Variables
 
@@ -477,7 +463,7 @@ If both a service account **and** `GOOGLE_REFRESH_TOKEN` are set, the app **pref
 
 ---
 
-## 📦 Deployment Guide
+## Deployment Guide
 
 ### VPS / DigitalOcean
 
@@ -580,7 +566,7 @@ Device live reload and release builds: [docs/mobile/development.md](docs/mobile/
 
 ---
 
-## 🔐 Security
+## Security
 
 ### Authentication & Authorization
 
@@ -649,7 +635,7 @@ vaehor includes comprehensive security headers:
 
 ---
 
-## 📖 API Reference
+## API Reference
 
 API contracts live in **OpenAPI** (generated from TypeSpec):
 
@@ -668,7 +654,7 @@ Import `docs/api/openapi.yaml` into Swagger UI / Postman. Mobile OAuth routes ar
 
 ---
 
-## ⌨️ Keyboard Shortcuts
+## Keyboard Shortcuts
 
 | Shortcut                                    | Action                        |
 | ------------------------------------------- | ----------------------------- |
@@ -684,15 +670,15 @@ Import `docs/api/openapi.yaml` into Swagger UI / Postman. Mobile OAuth routes ar
 
 ---
 
-## 🌍 Internationalization (i18n)
+## Internationalization (i18n)
 
 vaehor supports multiple languages through its built-in catalog layer (`lib/i18n`, messages in `messages/*.json`, missing keys fall back to English):
 
-| Language                 | Code    | Status      |
-| ------------------------ | ------- | ----------- |
-| 🇬🇧 English               | `en`    | ✅ Complete |
-| 🇮🇩 Indonesian            | `id`    | ✅ Complete |
-| 🇹🇼 Chinese (Traditional) | `zh-TW` | ✅ Complete |
+| Language              | Code    | Status   |
+| --------------------- | ------- | -------- |
+| English               | `en`    | Complete |
+| Indonesian            | `id`    | Complete |
+| Chinese (Traditional) | `zh-TW` | Complete |
 
 **Switching language (UI):**
 
@@ -715,7 +701,7 @@ vaehor supports multiple languages through its built-in catalog layer (`lib/i18n
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 ```
 vaehor/
@@ -778,7 +764,7 @@ vaehor/
 
 ---
 
-## 🧪 Testing
+## Testing
 
 ### Unit Tests (Vitest)
 
@@ -799,10 +785,10 @@ npx playwright show-report # View HTML report
 
 ---
 
-## ⚠️ Troubleshooting
+## Troubleshooting
 
 <details>
-<summary><strong>🔴 Container fails to start ("unhealthy")</strong></summary>
+<summary><strong>Container fails to start ("unhealthy")</strong></summary>
 
 ```bash
 # Check logs for errors
@@ -817,7 +803,7 @@ docker compose logs vaehor --tail 50
 </details>
 
 <details>
-<summary><strong>🔴 Login fails</strong></summary>
+<summary><strong>Login fails</strong></summary>
 
 1. Verify `ADMIN_EMAILS` matches your email **exactly** (case-insensitive)
 2. Check `ADMIN_PASSWORD` has no surrounding quotes in `.env`
@@ -828,7 +814,7 @@ docker compose logs vaehor --tail 50
 </details>
 
 <details>
-<summary><strong>🔴 Google Drive API errors (401/403)</strong></summary>
+<summary><strong>Google Drive API errors (401/403)</strong></summary>
 
 **Service account (recommended):**
 
@@ -847,7 +833,7 @@ Also check API quota at [Google Cloud Console](https://console.cloud.google.com/
 </details>
 
 <details>
-<summary><strong>🟡 Prisma client missing (`.prisma/client/default`)</strong></summary>
+<summary><strong>Prisma client missing (`.prisma/client/default`)</strong></summary>
 
 If you see **`Cannot find module '.prisma/client/default'`** during `pnpm dev` / Vite startup (common with pnpm layouts), regenerate the client:
 
@@ -858,7 +844,7 @@ pnpm exec prisma generate
 </details>
 
 <details>
-<summary><strong>🟡 Slow performance</strong></summary>
+<summary><strong>Slow performance</strong></summary>
 
 1. Enable Redis (don't rely on in-memory fallback)
 2. Check Google Drive API quota (default: 12,000 requests/min)
@@ -868,7 +854,7 @@ pnpm exec prisma generate
 </details>
 
 <details>
-<summary><strong>🟡 Build fails in Docker</strong></summary>
+<summary><strong>Build fails in Docker</strong></summary>
 
 ```bash
 # Build without cache
@@ -883,7 +869,7 @@ df -h
 </details>
 
 <details>
-<summary><strong>🟡 Database migration issues</strong></summary>
+<summary><strong>Database migration issues</strong></summary>
 
 ```bash
 # Check migration status
@@ -892,7 +878,7 @@ docker compose exec vaehor npx prisma migrate status
 # Force apply migration
 docker compose exec vaehor npx prisma migrate deploy
 
-# Reset database (⚠️ destructive)
+# Reset database (destructive)
 docker compose exec vaehor npx prisma migrate reset
 ```
 
@@ -900,7 +886,7 @@ docker compose exec vaehor npx prisma migrate reset
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 Contributions are welcome! Here's how to get started:
 
@@ -939,23 +925,23 @@ git push origin feat/amazing-feature
 
 ---
 
-## 📜 License
+## License
 
 This fork is licensed under the **GNU Affero General Public License v3.0 (AGPL-3.0)** with the upstream attribution requirement.
 
 - **Upstream:** [ifauzeee/Zee-Index](https://github.com/ifauzeee/Zee-Index) — Copyright (C) 2025 Muhammad Ibnu Fauzi
 - **This fork:** [dytsou/vaehor](https://github.com/dytsou/vaehor) — Copyright (C) 2026 dytsou
 
-- ✅ Free to use, modify, and distribute
-- ✅ Commercial use allowed
-- ⚠️ **Attribution required (cannot be removed):** display exactly `© 2025 All rights reserved - Muhammad Ibnu Fauzi` on user-facing pages
-- ⚠️ Modified versions that are hosted must share source code under AGPL-3.0
+- Free to use, modify, and distribute
+- Commercial use allowed
+- **Attribution required (cannot be removed):** display exactly `© 2025 All rights reserved - Muhammad Ibnu Fauzi` on user-facing pages
+- Modified versions that are hosted must share source code under AGPL-3.0
 
 See the [LICENSE](LICENSE) file for full details.
 
 ---
 
-## 🙏 Acknowledgments
+## Acknowledgments
 
 **vaehor** is based on [Zee-Index](https://github.com/ifauzeee/Zee-Index) by [Muhammad Ibnu Fauzi](https://github.com/ifauzeee). Built with these open-source projects:
 
@@ -974,7 +960,7 @@ See the [LICENSE](LICENSE) file for full details.
 <div align="center">
   <br />
   <p>
-    <strong>⭐ If you find this project useful, please give it a star!</strong>
+    <strong>If you find this project useful, please give it a star!</strong>
   </p>
   <br />
   <p>

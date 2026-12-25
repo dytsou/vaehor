@@ -1,24 +1,10 @@
 <div align="center">
-  <a href="https://github.com/dytsou/vaehor">
-    <img src="design/vaehor-lockup.svg" alt="vaehor" width="130">
+  <a href="https://github.com/dytsou/vaehor" target="_blank" rel="noopener noreferrer">
+    <img
+      src="design/social-preview.svg"
+    />
   </a>
-
-  <p align="center">
-    <strong>自架 Google Drive 瀏覽器、媒體庫與串流服務</strong>
-  </p>
-
-  <p align="center">
-    把 Google Drive 變成專業的檔案管理、媒體藝廊與串流伺服器。<br>
-    <strong>共用雲端硬碟</strong> · <strong>影片串流</strong> · <strong>行動 App</strong> · <strong>分享連結</strong>
-  </p>
-
-  <div align="center">
-    <a href="https://zee-index.duckdns.org"><img src="https://img.shields.io/badge/🔴_線上展示-Visit-FF4444?style=for-the-badge" alt="Live Demo" /></a>
-    <a href="https://github.com/dytsou/vaehor/issues"><img src="https://img.shields.io/badge/🐛_回報問題-Issues-FFA500?style=for-the-badge" alt="Report Bug" /></a>
-    <a href="https://github.com/dytsou/vaehor/pulls"><img src="https://img.shields.io/badge/✨_功能建議-PRs-28A745?style=for-the-badge" alt="Feature Request" /></a>
-  </div>
-
-  <br />
+</div>
 
   <div align="center">
     <img src="https://img.shields.io/badge/vinext-Vite-646CFF?style=flat-square&logo=vite&logoColor=white" alt="vinext" />
@@ -39,25 +25,25 @@
 
 ---
 
-## 📑 目錄
+## 目錄
 
 <details>
 <summary>點此展開</summary>
 
-- [📑 目錄](#-目錄)
-- [🌟 主要功能](#-主要功能)
-  - [⚡ 效能與介面](#-效能與介面)
-  - [🎬 媒體與預覽](#-媒體與預覽)
-  - [🛡️ 安全與存取控制](#️-安全與存取控制)
-  - [🗂️ 雲端硬碟管理](#️-雲端硬碟管理)
-  - [🛠️ 管理後台](#️-管理後台)
-  - [📱 行動 App（Capacitor）](#-行動-appcapacitor)
-- [🛠️ 技術堆疊](#️-技術堆疊)
-- [🏗 架構概覽](#-架構概覽)
-- [🚀 快速開始](#-快速開始)
+- [目錄](#目錄)
+- [主要功能](#主要功能)
+  - [效能與介面](#效能與介面)
+  - [媒體與預覽](#媒體與預覽)
+  - [安全與存取控制](#安全與存取控制)
+  - [雲端硬碟管理](#雲端硬碟管理)
+  - [管理後台](#管理後台)
+  - [行動 App（Capacitor）](#行動-appcapacitor)
+- [技術堆疊](#技術堆疊)
+- [架構概覽](#架構概覽)
+- [快速開始](#快速開始)
   - [先決條件](#先決條件)
-  - [🐳 Docker 快速啟動（建議）](#-docker-快速啟動建議)
-  - [💻 本機開發](#-本機開發)
+  - [Docker 快速啟動（建議）](#docker-快速啟動建議)
+  - [本機開發](#本機開發)
 - [Google Cloud 設定](#google-cloud-設定)
   - [1. 建立專案](#1-建立專案)
   - [2. 啟用 Google Drive API](#2-啟用-google-drive-api)
@@ -66,39 +52,39 @@
   - [5. 連接 Google Drive（二選一）](#5-連接-google-drive二選一)
     - [選項 A — 服務帳戶（建議）](#選項-a--服務帳戶建議)
     - [選項 B — OAuth refresh token（舊路徑）](#選項-b--oauth-refresh-token舊路徑)
-- [⚙️ 環境變數](#️-環境變數)
+- [環境變數](#環境變數)
   - [必要變數](#必要變數)
   - [Google Drive 驗證（二選一）](#google-drive-驗證二選一)
   - [資料庫與快取](#資料庫與快取)
   - [選用變數（節錄）](#選用變數節錄)
-- [📦 部署指南](#-部署指南)
+- [部署指南](#部署指南)
   - [VPS / DigitalOcean](#vps--digitalocean)
   - [DuckDNS + Traefik 自動 HTTPS](#duckdns--traefik-自動-https)
-  - [行動 App（Capacitor）](#行動-appcapacitor)
+  - [行動 App（Capacitor）](#行動-appcapacitor-1)
   - [其他平台](#其他平台)
-- [🔐 安全性](#-安全性)
+- [安全性](#安全性)
   - [驗證方式](#驗證方式)
   - [角色與權限](#角色與權限)
   - [密碼雜湊（bcrypt）](#密碼雜湊bcrypt)
   - [行動 OAuth（Capacitor）](#行動-oauthcapacitor)
   - [安全標頭](#安全標頭)
-- [📖 API 參考](#-api-參考)
-- [⌨️ 鍵盤快捷鍵](#️-鍵盤快捷鍵)
-- [🌍 國際化（i18n）](#-國際化i18n)
-- [📂 專案結構](#-專案結構)
-- [🧪 測試](#-測試)
-- [⚠️ 疑難排解](#️-疑難排解)
-- [🤝 貢獻](#-貢獻)
-- [📜 授權](#-授權)
-- [🙏 致謝](#-致謝)
+- [API 參考](#api-參考)
+- [鍵盤快捷鍵](#鍵盤快捷鍵)
+- [國際化（i18n）](#國際化i18n)
+- [專案結構](#專案結構)
+- [測試](#測試)
+- [疑難排解](#疑難排解)
+- [貢獻](#貢獻)
+- [授權](#授權)
+- [致謝](#致謝)
 
 </details>
 
 ---
 
-## 🌟 主要功能
+## 主要功能
 
-### ⚡ 效能與介面
+### 效能與介面
 
 | 功能              | 說明                                                               |
 | ----------------- | ------------------------------------------------------------------ |
@@ -109,7 +95,7 @@
 | **PWA**           | 可安裝的 Progressive Web App（殼層／資源快取；Drive 內容仍需網路） |
 | **深色／淺色**    | 自動偵測主題，亦可手動切換                                         |
 
-### 🎬 媒體與預覽
+### 媒體與預覽
 
 | 功能                                    | 說明                            |
 | --------------------------------------- | ------------------------------- |
@@ -119,7 +105,7 @@
 | **圖片藝廊**                            | 瀑布流 + lightbox               |
 | **PDF／程式碼／Office／壓縮檔／電子書** | 內建或 Google Viewer 預覽       |
 
-### 🛡️ 安全與存取控制
+### 安全與存取控制
 
 | 功能               | 說明                                      |
 | ------------------ | ----------------------------------------- |
@@ -129,7 +115,7 @@
 | **分享連結**       | JWT、過期、次數上限、防下載、浮水印       |
 | **速率限制與 CSP** | API／管理／登入／下載分端點限制與安全標頭 |
 
-### 🗂️ 雲端硬碟管理
+### 雲端硬碟管理
 
 | 功能                           | 說明                           |
 | ------------------------------ | ------------------------------ |
@@ -137,11 +123,11 @@
 | **手動硬碟／別名／私人資料夾** | 設定層顯示名稱與隱藏           |
 | **我的最愛／拖放／批次操作**   | 釘選、移動、ZIP 下載、批次刪除 |
 
-### 🛠️ 管理後台
+### 管理後台
 
 分析、活動紀錄、使用者管理、儲存空間監控、快取控制、系統健康、公開上傳連結（File Request）。
 
-### 📱 行動 App（Capacitor）
+### 行動 App（Capacitor）
 
 | 功能             | 說明                                                |
 | ---------------- | --------------------------------------------------- |
@@ -151,11 +137,11 @@
 | **原生上傳**     | 檔案選擇／相機橋接既有可續傳上傳 API                |
 | **Deep Links**   | 自訂 scheme；可選 Universal／App Links              |
 
-詳見 [部署 → 行動 App](#行動-appcapacitor) 與 [docs/mobile/](docs/mobile/)。
+詳見 [部署 → 行動 App](#行動-appcapacitor-1) 與 [docs/mobile/](docs/mobile/)。
 
 ---
 
-## 🛠️ 技術堆疊
+## 技術堆疊
 
 | 層級     | 技術                                                     | 用途                                             |
 | -------- | -------------------------------------------------------- | ------------------------------------------------ |
@@ -168,28 +154,28 @@
 
 ---
 
-## 🏗 架構概覽
+## 架構概覽
 
 ```mermaid
 flowchart TB
-    subgraph CLIENT["🌐 瀏覽器 + Capacitor 行動殼層"]
+    subgraph CLIENT["瀏覽器 + Capacitor 行動殼層"]
         A["React 19 + vinext (Vite / WebView)\nApp Router · Zustand · TanStack Query"]
     end
 
-    subgraph TRAEFIK["🔒 Traefik 反向代理"]
+    subgraph TRAEFIK["Traefik 反向代理"]
         B["自動 HTTPS · Let's Encrypt\n:443 → :3000"]
     end
 
-    subgraph APP["⚡ vaehor"]
+    subgraph APP["vaehor"]
         C["API Routes"]
         D["proxy.ts\nAuth · i18n · Rate Limit"]
         E["Server Components\nStreaming SSR"]
     end
 
-    subgraph SERVICES["📦 後端服務"]
-        F[("🐘 PostgreSQL 16")]
-        G[("🔴 Redis 7")]
-        H["☁️ Google Drive API v3"]
+    subgraph SERVICES["後端服務"]
+        F[("PostgreSQL 16")]
+        G[("Redis 7")]
+        H["Google Drive API v3"]
     end
 
     CLIENT <-->|HTTPS| TRAEFIK
@@ -210,18 +196,18 @@ flowchart TB
 
 ---
 
-## 🚀 快速開始
+## 快速開始
 
 ### 先決條件
 
-| 需求                                                    | 版本           | 必要性        |
-| ------------------------------------------------------- | -------------- | ------------- |
-| [Docker](https://docs.docker.com/get-docker/) + Compose | 最新           | ✅ 必要       |
-| [Git](https://git-scm.com/)                             | 最新           | ✅ 必要       |
-| [Node.js](https://nodejs.org/) + pnpm                   | >=26.15.1／11+ | 🔶 僅本機開發 |
-| Google Cloud 專案                                       | —              | ✅ 必要       |
+| 需求                                                    | 版本           | 必要性     |
+| ------------------------------------------------------- | -------------- | ---------- |
+| [Docker](https://docs.docker.com/get-docker/) + Compose | 最新           | 必要       |
+| [Git](https://git-scm.com/)                             | 最新           | 必要       |
+| [Node.js](https://nodejs.org/) + pnpm                   | >=26.15.1／11+ | 僅本機開發 |
+| Google Cloud 專案                                       | —              | 必要       |
 
-### 🐳 Docker 快速啟動（建議）
+### Docker 快速啟動（建議）
 
 最快方式：一次啟動 **PostgreSQL**、**Redis**、**自動 HTTPS**。
 
@@ -242,10 +228,10 @@ docker compose logs -f vaehor
 docker compose up -d              # .env 變更後重啟
 docker compose up -d --build      # 程式碼變更後重建
 docker compose down
-docker compose down -v            # ⚠️ 連資料一併刪除
+docker compose down -v            # 連資料一併刪除
 ```
 
-### 💻 本機開發
+### 本機開發
 
 ```bash
 git clone https://github.com/dytsou/vaehor.git
@@ -306,7 +292,7 @@ pnpm test:e2e    # E2E
    - `http://localhost:3000/setup` — `/setup` 取得 refresh token（開發）
    - `http://localhost:3000/api/auth/callback/google` — Better Auth「以 Google 登入」（開發）
    - `https://yourdomain.com/setup` 與 `https://yourdomain.com/api/auth/callback/google`（正式）
-   - `vaehor://auth/callback` — Capacitor 行動 Google 登入（見 [行動 App](#行動-appcapacitor)、[docs/mobile/artifact-release.md](docs/mobile/artifact-release.md)）
+   - `vaehor://auth/callback` — Capacitor 行動 Google 登入（見 [行動 App](#行動-appcapacitor-1)、[docs/mobile/artifact-release.md](docs/mobile/artifact-release.md)）
 3. 儲存 **Client ID**／**Client Secret**
 
 ### 5. 連接 Google Drive（二選一）
@@ -332,7 +318,7 @@ Drive API 使用 **服務帳戶 JWT**（穩定、不需瀏覽器 refresh token�
 
 ---
 
-## ⚙️ 環境變數
+## 環境變數
 
 ### 必要變數
 
@@ -376,7 +362,7 @@ Drive API 使用 **服務帳戶 JWT**（穩定、不需瀏覽器 refresh token�
 
 ---
 
-## 📦 部署指南
+## 部署指南
 
 ### VPS / DigitalOcean
 
@@ -452,7 +438,7 @@ Web Service：建置 `pnpm install && pnpm prisma migrate deploy && pnpm build`�
 
 ---
 
-## 🔐 安全性
+## 安全性
 
 ### 驗證方式
 
@@ -500,7 +486,7 @@ CSP、HSTS、`X-Frame-Options: DENY`、`nosniff`、Referrer-Policy、Permissions
 
 ---
 
-## 📖 API 參考
+## API 參考
 
 API 契約以 **OpenAPI** 為準（由 TypeSpec 產生）：
 
@@ -519,7 +505,7 @@ pnpm api:docs:redoc      # 用 Redoc 預覽
 
 ---
 
-## ⌨️ 鍵盤快捷鍵
+## 鍵盤快捷鍵
 
 | 快捷鍵                                                                | 動作                       |
 | --------------------------------------------------------------------- | -------------------------- |
@@ -532,25 +518,25 @@ pnpm api:docs:redoc      # 用 Redoc 預覽
 
 ---
 
-## 🌍 國際化（i18n）
+## 國際化（i18n）
 
 | 語言     | 代碼    | 狀態 |
 | -------- | ------- | ---- |
-| 英語     | `en`    | ✅   |
-| 印尼語   | `id`    | ✅   |
-| 繁體中文 | `zh-TW` | ✅   |
+| 英語     | `en`    | 完成 |
+| 印尼語   | `id`    | 完成 |
+| 繁體中文 | `zh-TW` | 完成 |
 
 介面以標頭 **Language** 切換；路由帶 locale 前綴（如 `/zh-TW/...`）。新增語言請見英文 [README.md](README.md) 的 i18n 章節。
 
 ---
 
-## 📂 專案結構
+## 專案結構
 
 重點目錄：`app/`（App Router＋API）、`components/`、`lib/`、`messages/`（en／id／zh-TW）、`apps/mobile/`、`deploy/traefik/`、`proxy.ts`、`docker-compose.yml`。完整樹狀圖見 [README.md](README.md#project-structure)。
 
 ---
 
-## 🧪 測試
+## 測試
 
 ```bash
 pnpm test
@@ -559,10 +545,10 @@ pnpm test:e2e
 
 ---
 
-## ⚠️ 疑難排解
+## 疑難排解
 
 <details>
-<summary><strong>🔴 容器 unhealthy</strong></summary>
+<summary><strong>容器 unhealthy</strong></summary>
 
 ```bash
 docker compose logs vaehor --tail 50
@@ -572,7 +558,7 @@ docker compose logs vaehor --tail 50
 </details>
 
 <details>
-<summary><strong>🔴 登入失敗</strong></summary>
+<summary><strong>登入失敗</strong></summary>
 
 1. `ADMIN_EMAILS` 須與信箱一致（不分大小寫）
 2. 正式環境確認 `ADMIN_PASSWORD_HASH` 有效
@@ -581,7 +567,7 @@ docker compose logs vaehor --tail 50
 </details>
 
 <details>
-<summary><strong>🔴 Google Drive 401／403</strong></summary>
+<summary><strong>Google Drive 401／403</strong></summary>
 
 **服務帳戶：** 確認 email／key、根資料夾已與 SA 共用、同時設定時優先 SA。  
 **Refresh token：** 確認 token 有效或重跑 `/setup`。
@@ -589,7 +575,7 @@ docker compose logs vaehor --tail 50
 </details>
 
 <details>
-<summary><strong>🟡 Prisma client 找不到</strong></summary>
+<summary><strong>Prisma client 找不到</strong></summary>
 
 ```bash
 pnpm exec prisma generate
@@ -599,35 +585,35 @@ pnpm exec prisma generate
 
 ---
 
-## 🤝 貢獻
+## 貢獻
 
 歡迎 PR。開發前請執行 `pnpm check:all`，提交訊息遵循 [Conventional Commits](https://www.conventionalcommits.org/)。細節見 [README.md](README.md#contributing)。
 
 ---
 
-## 📜 授權
+## 授權
 
 本 fork 採用 **AGPL-3.0**，並須遵守上游強制標示條款：
 
 - **上游：** [ifauzeee/Zee-Index](https://github.com/ifauzeee/Zee-Index) — Copyright (C) 2025 Muhammad Ibnu Fauzi
 - **本 fork：** [dytsou/vaehor](https://github.com/dytsou/vaehor) — Copyright (C) 2026 dytsou
 
-- ✅ 可自由使用、修改、散布；允許商業使用
-- ⚠️ **強制標示（不得移除或更改）：** 使用者介面須顯示 `© 2025 All rights reserved - Muhammad Ibnu Fauzi`
-- ⚠️ 修改後對外提供服務須依 AGPL-3.0 公開原始碼
+- 可自由使用、修改、散布；允許商業使用
+- **強制標示（不得移除或更改）：** 使用者介面須顯示 `© 2025 All rights reserved - Muhammad Ibnu Fauzi`
+- 修改後對外提供服務須依 AGPL-3.0 公開原始碼
 
 詳見 [LICENSE](LICENSE)。
 
 ---
 
-## 🙏 致謝
+## 致謝
 
 本專案（vaehor）基於 [Muhammad Ibnu Fauzi](https://github.com/ifauzeee) 的 [Zee-Index](https://github.com/ifauzeee/Zee-Index)。並感謝 Next.js、VidStack、Radix UI、TanStack、Framer Motion、Zustand、Prisma、Lucide 等開源專案。
 
 ---
 
 <div align="center">
-  <p><strong>⭐ 若覺得有幫助，請給專案一顆星！</strong></p>
+  <p><strong>若覺得有幫助，請給專案一顆星！</strong></p>
   <p>
     Fork 維護：<a href="https://github.com/dytsou">dytsou</a>
     · 基於 <a href="https://github.com/ifauzeee">Muhammad Ibnu Fauzi</a> / <a href="https://github.com/ifauzeee/Zee-Index">Zee-Index</a>
