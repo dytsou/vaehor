@@ -147,7 +147,7 @@
     "orval": "^8.55.0",
     "postcss": "^8.5.34",
     "prettier": "^3.10.3",
-    "prisma": "^8.0.1",
+    "prisma": "^7.10.1",
     "tailwindcss": "^4.3.5",
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "vite": "^8.4.6",
