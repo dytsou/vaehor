@@ -114,7 +114,7 @@ COPY --from=builder --chown=root:root --chmod=555 /app/public ./public
 COPY --from=migrate-deps --chown=root:root --chmod=555 /migrate ./migrate
 COPY --from=builder --chown=root:root --chmod=555 /app/prisma ./migrate/prisma
 COPY --from=builder --chown=root:root --chmod=444 /app/prisma.config.ts ./migrate/prisma.config.ts
-COPY --from=builder --chown=root:root --chmod=444 /app/lib/env-url.ts ./migrate/lib/env-url.ts
+COPY --from=builder --chown=root:root --chmod=555 /app/lib/env-url.ts ./migrate/lib/env-url.ts
 COPY --chown=root:root --chmod=555 scripts ./scripts
 COPY --chown=root:root --chmod=755 scripts/entrypoint.sh /app/entrypoint.sh
 
