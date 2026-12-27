@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { createAdminRoute } from "@/lib/api-middleware";
-import { db } from "@/lib/db";
 import {
   getHealthServicesSnapshot,
   summarizeLatencies,
 } from "@/lib/services/health-service";
+import { getErrorRate } from "@/lib/services/error-rate";
 
 export const dynamic = "force-dynamic";
 
@@ -15,21 +15,7 @@ export const GET = createAdminRoute(async () => {
       includeDriveQuota: true,
     });
 
-    const now = Date.now();
-    const oneDay = 24 * 60 * 60 * 1000;
-
-    const { errors: errorsLast24h } = await db.orm.public.ActivityLog.where({
-      severity: "error",
-    })
-      .where((l) => l.timestamp.gte(now - oneDay))
-      .aggregate((a) => ({ errors: a.count() }));
-
-    const { errors: errorsPrev24h } = await db.orm.public.ActivityLog.where({
-      severity: "error",
-    })
-      .where((l) => l.timestamp.gte(now - 2 * oneDay))
-      .where((l) => l.timestamp.lt(now - oneDay))
-      .aggregate((a) => ({ errors: a.count() }));
+    const errorRate = await getErrorRate(Date.now());
 
     const latency = summarizeLatencies(services, performance.now() - startedAt);
     const hasDependencyError = Object.values(services).some(
@@ -39,14 +25,7 @@ export const GET = createAdminRoute(async () => {
     return NextResponse.json({
       status: hasDependencyError ? "error" : "ok",
       services,
-      errorRate: {
-        last24h: errorsLast24h,
-        previous24h: errorsPrev24h,
-        trendPercentage:
-          errorsPrev24h > 0
-            ? ((errorsLast24h - errorsPrev24h) / errorsPrev24h) * 100
-            : 0,
-      },
+      errorRate,
       latency,
       timestamp: new Date().toISOString(),
     });

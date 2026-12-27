@@ -21,6 +21,7 @@ import { REDIS_KEYS } from "@/lib/constants";
 import { all } from "@prisma/orm-postgres/orm-client";
 import { db } from "@/lib/db";
 import { revokeEditorAccess } from "@/lib/services/auth-jwt";
+import { getErrorRate } from "@/lib/services/error-rate";
 import { listSharedDrives, listSharedWithMeFolders } from "@/lib/drive";
 import { EVENT_PIPELINE_KEYS } from "@/lib/events/pipeline";
 import {
@@ -159,20 +160,7 @@ export async function getSystemHealthAction() {
     includeDriveQuota: true,
   });
 
-  const now = Date.now();
-  const oneDay = 24 * 60 * 60 * 1000;
-
-  const { errors: errorsLast24h } = await db.orm.public.ActivityLog.where({
-    severity: "error",
-  })
-    .where((l) => l.timestamp.gte(now - oneDay))
-    .aggregate((a) => ({ errors: a.count() }));
-  const { errors: errorsPrev24h } = await db.orm.public.ActivityLog.where({
-    severity: "error",
-  })
-    .where((l) => l.timestamp.gte(now - 2 * oneDay))
-    .where((l) => l.timestamp.lt(now - oneDay))
-    .aggregate((a) => ({ errors: a.count() }));
+  const errorRate = await getErrorRate(Date.now());
 
   const latency = summarizeLatencies(services, performance.now() - startedAt);
   const hasDependencyError = Object.values(services).some(
@@ -183,14 +171,7 @@ export async function getSystemHealthAction() {
   return {
     status,
     services,
-    errorRate: {
-      last24h: errorsLast24h,
-      previous24h: errorsPrev24h,
-      trendPercentage:
-        errorsPrev24h > 0
-          ? ((errorsLast24h - errorsPrev24h) / errorsPrev24h) * 100
-          : 0,
-    },
+    errorRate,
     latency,
     timestamp: new Date().toISOString(),
   };
