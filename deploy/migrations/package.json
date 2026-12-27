@@ -1,0 +1,12 @@
+{
+  "name": "@vaehor/migrations",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prisma CLI for applying migrations in the runner image. Own lockfile: kept out of the pnpm workspace so the image installs only these packages.",
+  "type": "module",
+  "dependencies": {
+    "@prisma/orm-postgres": "8.0.1",
+    "dotenv": "18.0.10",
+    "prisma": "8.0.1"
+  }
+}

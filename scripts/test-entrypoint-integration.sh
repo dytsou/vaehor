@@ -4,7 +4,7 @@
 # Prerequisites:
 #   - Postgres reachable (e.g. pnpm deps:up)
 #   - psql client
-#   - global prisma@8.0.1 in PATH (matches Dockerfile runner stage)
+#   - pnpm install (uses the repo's local prisma; the image uses /app/migrate)
 #
 # Env overrides: PGHOST PGPORT PGUSER PGPASSWORD
 set -euo pipefail
@@ -44,6 +44,7 @@ drop_test_db
 
 DATABASE_URL="postgresql://${PGUSER}:${PGPASSWORD}@${PGHOST}:${PGPORT}/${DB_NAME}?schema=public"
 export DATABASE_URL
+export MIGRATE_DIR="$ROOT"
 
 run_entrypoint() {
   sh scripts/entrypoint.sh echo ENTRYPOINT_OK
@@ -68,5 +69,16 @@ user_table="$(
 output2="$(run_entrypoint 2>&1)" || fail "entrypoint failed on second run (idempotency)"
 echo "$output2" | grep -q ENTRYPOINT_OK ||
   fail "stub command output missing on second run"
+
+# A failing migration must stop the entrypoint, not fall through to the app.
+fail_dir="$(mktemp -d)"
+mkdir -p "$fail_dir/node_modules/.bin"
+printf '#!/bin/sh\nexit 3\n' > "$fail_dir/node_modules/.bin/prisma"
+chmod +x "$fail_dir/node_modules/.bin/prisma"
+if MIGRATE_DIR="$fail_dir" sh scripts/entrypoint.sh echo SHOULD_NOT_RUN >/dev/null 2>&1; then
+  rm -rf "$fail_dir"
+  fail "entrypoint kept going after a failed migration"
+fi
+rm -rf "$fail_dir"
 
 echo "entrypoint integration: OK"
