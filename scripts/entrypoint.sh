@@ -20,10 +20,9 @@ if [ -n "$DATABASE_URL" ]; then
       -c "CREATE DATABASE \"$DB_NAME\"" || echo "Database may already exist"
   fi
 fi
+# Apply committed migrations only (never `db push`/`db update` in production).
+# A failed migration must stop the container: serving against an unmigrated
+# schema is worse than not starting. Subshell keeps the cd local.
 echo "Running database migrations..."
-if [ -d "prisma/migrations" ]; then
-  prisma db migrate
-else
-  prisma db update
-fi || echo "Prisma migration failed, continuing..."
+(cd "${MIGRATE_DIR:-/app/migrate}" && ./node_modules/.bin/prisma db migrate --no-advance-ref)
 exec "$@"

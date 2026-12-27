@@ -73,7 +73,14 @@ ENV NEXT_PUBLIC_LOCAL_STORAGE_NAME=$NEXT_PUBLIC_LOCAL_STORAGE_NAME
 
 RUN --mount=type=cache,target=/app/node_modules/.vite pnpm run build
 
-# Stage 4: Runner
+# Stage 4: Migration CLI. Own npm lockfile, kept out of the pnpm workspace so
+# only prisma, @prisma/orm-postgres and dotenv are installed (exact versions).
+FROM base AS migrate-deps
+WORKDIR /migrate
+COPY deploy/migrations/package.json deploy/migrations/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --omit=dev --ignore-scripts
+
+# Stage 5: Runner
 FROM node:26.15.1-alpine AS runner
 WORKDIR /app
 
@@ -92,7 +99,6 @@ RUN addgroup --system --gid 1001 nodejs && \
   fi; \
   sleep "$((i * 2))"; \
   done && \
-  npm install -g prisma@8.0.1 --ignore-scripts && \
   mkdir -p /app/hash-tool && cd /app/hash-tool && \
   npm install bcryptjs@3.0.2 --omit=dev --no-package-lock --ignore-scripts && \
   chmod -R a-w /app/hash-tool && \
@@ -103,8 +109,12 @@ RUN addgroup --system --gid 1001 nodejs && \
 # vinext standalone: server.js + dist/{client,server} + runtime node_modules
 COPY --from=builder --chown=root:root --chmod=555 /app/dist/standalone ./
 COPY --from=builder --chown=root:root --chmod=555 /app/public ./public
-COPY --from=builder --chown=root:root --chmod=555 /app/prisma ./prisma
-COPY --from=builder --chown=root:root --chmod=444 /app/prisma.config.ts ./prisma.config.ts
+# Migration tool: Prisma CLI and its config, self-contained under /app/migrate.
+# The app itself bundles the contract, so the runtime needs no prisma/ files.
+COPY --from=migrate-deps --chown=root:root --chmod=555 /migrate ./migrate
+COPY --from=builder --chown=root:root --chmod=555 /app/prisma ./migrate/prisma
+COPY --from=builder --chown=root:root --chmod=444 /app/prisma.config.ts ./migrate/prisma.config.ts
+COPY --from=builder --chown=root:root --chmod=444 /app/lib/env-url.ts ./migrate/lib/env-url.ts
 COPY --chown=root:root --chmod=555 scripts ./scripts
 COPY --chown=root:root --chmod=755 scripts/entrypoint.sh /app/entrypoint.sh
 

@@ -12,10 +12,21 @@ describe("deploy/docker entrypoint contract", () => {
     expect(dockerfile).toContain("dumb-init");
   });
 
-  it("installs global prisma matching the lockfile major version", () => {
-    expect(dockerfile).toContain(
-      "npm install -g prisma@8.0.1 --ignore-scripts",
+  it("installs the migration CLI from its own lockfile, not globally", () => {
+    expect(dockerfile).toContain("deploy/migrations/package-lock.json");
+    expect(dockerfile).toContain("npm ci --omit=dev --ignore-scripts");
+    expect(dockerfile).not.toContain("npm install -g prisma");
+  });
+
+  it("applies committed migrations and fails the container on error", () => {
+    const entrypoint = readFileSync(
+      resolve(root, "scripts/entrypoint.sh"),
+      "utf8",
     );
+    expect(entrypoint).toContain("prisma db migrate --no-advance-ref");
+    expect(entrypoint).not.toMatch(/prisma db (update|push)/);
+    expect(entrypoint).not.toContain("continuing");
+    expect(entrypoint).toContain("set -e");
   });
 
   it("copies entrypoint.sh with execute permission", () => {
