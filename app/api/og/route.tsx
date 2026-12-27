@@ -40,6 +40,7 @@ export function GET(request: Request) {
           }}
         >
           <svg
+            aria-hidden="true"
             width="60"
             height="60"
             viewBox="0 0 24 24"

@@ -35,7 +35,10 @@ export function UpNextOverlay({
     >
       <div className="text-center p-8 max-w-sm w-full">
         <div className="relative w-24 h-24 mx-auto mb-6 flex items-center justify-center">
-          <svg className="w-full h-full transform -rotate-90 absolute">
+          <svg
+            aria-hidden="true"
+            className="w-full h-full transform -rotate-90 absolute"
+          >
             <circle
               cx="48"
               cy="48"

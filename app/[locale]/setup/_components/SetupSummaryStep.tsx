@@ -29,6 +29,7 @@ export function SetupSummaryStep({
         >
           {writeSuccess ? (
             <svg
+              aria-hidden="true"
               className="w-8 h-8 text-white"
               fill="none"
               stroke="currentColor"
@@ -43,6 +44,7 @@ export function SetupSummaryStep({
             </svg>
           ) : (
             <svg
+              aria-hidden="true"
               className="w-8 h-8 text-white"
               fill="none"
               stroke="currentColor"
