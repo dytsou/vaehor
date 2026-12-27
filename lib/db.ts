@@ -1,26 +1,27 @@
-import { PrismaPg } from "@prisma/adapter-pg";
-import { Pool } from "pg";
-import { PrismaClient } from "@/generated/prisma/client";
+import type { Scalars } from "@prisma/orm-postgres/components/runtime";
+import postgres, { type PostgresClient } from "@prisma/orm-postgres/runtime";
+import { contractFromJson } from "@prisma/orm-postgres/static";
 import { applyDatabaseUrlFromPostgres } from "@/lib/env-url";
+import type { Contract, Models } from "@/prisma/contract";
+import contractJson from "@/prisma/contract.json" with { type: "json" };
+
+export type ShareLink = Scalars<Models.public_ShareLink>;
+export type ActivityLog = Scalars<Models.public_ActivityLog>;
 
 // API routes can import db without going through lib/env first.
 applyDatabaseUrlFromPostgres();
 
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined;
-  prismaPool: Pool | undefined;
+const globalForDb = globalThis as unknown as {
+  db: PostgresClient<Contract> | undefined;
 };
 
-const prismaPool =
-  globalForPrisma.prismaPool ??
-  new Pool({
-    connectionString: process.env.DATABASE_URL,
+export const db: PostgresClient<Contract> =
+  globalForDb.db ??
+  postgres({
+    contract: contractFromJson<Contract>(contractJson),
+    url: process.env.DATABASE_URL!,
   });
-const adapter = new PrismaPg(prismaPool);
-
-export const db = globalForPrisma.prisma ?? new PrismaClient({ adapter });
 
 if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = db;
-  globalForPrisma.prismaPool = prismaPool;
+  globalForDb.db = db;
 }

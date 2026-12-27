@@ -15,13 +15,10 @@ export const POST = createPublicRoute(
       const jti = payload.jti;
       if (!jti) return new Response(null, { status: 204 });
 
-      await db.shareLink
-        .update({
-          where: { jti },
-          data: {
-            views: { increment: 1 },
-          },
-        })
+      await db.orm.public.ShareLink.where({ jti })
+        .updateFirst((s, { fns }) => ({
+          views: fns.raw`${s.views} + 1`.returns("pg/int4@1"),
+        }))
         .catch(() => {});
 
       return new Response(null, { status: 204 });

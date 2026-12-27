@@ -22,8 +22,12 @@ vi.mock("@/lib/app-config", () => ({
 
 vi.mock("@/lib/db", () => ({
   db: {
-    protectedFolder: {
-      findUnique: mockFindUnique,
+    orm: {
+      public: {
+        ProtectedFolder: {
+          where: () => ({ first: mockFindUnique }),
+        },
+      },
     },
   },
 }));

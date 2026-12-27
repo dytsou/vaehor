@@ -32,8 +32,8 @@ export default async function Home() {
           pageSize: 50,
           useCache: true,
         }),
-        db.protectedFolder
-          .findMany({ select: { folderId: true } })
+        db.orm.public.ProtectedFolder.select("folderId")
+          .all()
           .then((res: { folderId: string }[]) => {
             const map: ProtectedFolderMap = {};
             res.forEach((entry) => {

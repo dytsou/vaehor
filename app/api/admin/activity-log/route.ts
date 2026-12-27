@@ -27,7 +27,9 @@ export const GET = createAdminRoute(async ({ request }) => {
   const offset = (page - 1) * limit;
 
   try {
-    const totalLogs = await db.activityLog.count();
+    const { total: totalLogs } = await db.orm.public.ActivityLog.aggregate(
+      (a) => ({ total: a.count() }),
+    );
     const totalPages = Math.ceil(totalLogs / limit);
 
     const logs = await getActivityLogs(limit, offset);

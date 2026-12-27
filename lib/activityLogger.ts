@@ -1,8 +1,7 @@
 import { headers } from "next/headers";
-import type { ActivityLog as DbActivityLog } from "@/generated/prisma/client";
 import { z } from "zod";
 import { logger } from "@/lib/logger";
-import { db } from "@/lib/db";
+import { db, type ActivityLog as DbActivityLog } from "@/lib/db";
 import { publishActivityEvent } from "@/lib/events/pipeline";
 
 export type ActivityType =
@@ -327,31 +326,29 @@ export async function logActivity<T extends ActivityType>(
     const timestamp = Date.now();
     const clientInfo = await getClientInfo();
 
-    const logEntry = await db.activityLog.create({
-      data: {
-        type,
-        timestamp,
-        severity: SEVERITY_MAP[type] || "info",
-        ipAddress: clientInfo.ipAddress,
-        userAgent: clientInfo.userAgent,
-        itemName: details.itemName,
-        itemId: details.itemId,
-        itemSize: details.itemSize?.toString(),
-        itemType: details.itemType,
-        userEmail: details.userEmail,
-        userId: details.userId,
-        userRole: details.userRole,
-        targetUser: details.targetUser,
-        destinationFolder: details.destinationFolder,
-        sourcePath: details.sourcePath,
-        targetPath: details.targetPath,
-        status: details.status,
-        error: details.error,
-        errorCode: details.errorCode,
-        country: details.country,
-        city: details.city,
-        metadata: serializeMetadata(type, details.metadata),
-      },
+    const logEntry = await db.orm.public.ActivityLog.create({
+      type,
+      timestamp,
+      severity: SEVERITY_MAP[type] || "info",
+      ipAddress: clientInfo.ipAddress,
+      userAgent: clientInfo.userAgent,
+      itemName: details.itemName,
+      itemId: details.itemId,
+      itemSize: details.itemSize?.toString(),
+      itemType: details.itemType,
+      userEmail: details.userEmail,
+      userId: details.userId,
+      userRole: details.userRole,
+      targetUser: details.targetUser,
+      destinationFolder: details.destinationFolder,
+      sourcePath: details.sourcePath,
+      targetPath: details.targetPath,
+      status: details.status,
+      error: details.error,
+      errorCode: details.errorCode,
+      country: details.country,
+      city: details.city,
+      metadata: serializeMetadata(type, details.metadata),
     });
 
     const mappedLog = mapDbActivityLog(logEntry) as ActivityLog<T>;
@@ -359,10 +356,8 @@ export async function logActivity<T extends ActivityType>(
     await publishActivityEvent(mappedLog);
 
     const expirationTime = Date.now() - 60 * 60 * 24 * 90 * 1000;
-    db.activityLog
-      .deleteMany({
-        where: { timestamp: { lt: expirationTime } },
-      })
+    db.orm.public.ActivityLog.where((l) => l.timestamp.lt(expirationTime))
+      .deleteAndCount()
       .catch((error: unknown) =>
         logger.error({ err: error }, "Failed to clean old activity logs"),
       );
@@ -379,11 +374,12 @@ export async function getActivityLogs(
   offset: number = 0,
 ): Promise<ActivityLog[]> {
   try {
-    const logs = await db.activityLog.findMany({
-      take: limit,
-      skip: offset,
-      orderBy: { timestamp: "desc" },
-    });
+    const logs = await db.orm.public.ActivityLog.orderBy((l) =>
+      l.timestamp.desc(),
+    )
+      .limit(limit)
+      .offset(offset)
+      .all();
 
     return logs.map(mapDbActivityLog);
   } catch (error) {
@@ -396,20 +392,17 @@ export async function getSecurityLogs(
   limit: number = 100,
 ): Promise<ActivityLog[]> {
   try {
-    const logs = await db.activityLog.findMany({
-      where: {
-        type: {
-          in: [
-            "UNAUTHORIZED_ACCESS",
-            "SUSPICIOUS_ACTIVITY",
-            "LOGIN_FAILURE",
-            "RATE_LIMITED",
-          ],
-        },
-      },
-      take: limit,
-      orderBy: { timestamp: "desc" },
-    });
+    const logs = await db.orm.public.ActivityLog.where((l) =>
+      l.type.in([
+        "UNAUTHORIZED_ACCESS",
+        "SUSPICIOUS_ACTIVITY",
+        "LOGIN_FAILURE",
+        "RATE_LIMITED",
+      ]),
+    )
+      .orderBy((l) => l.timestamp.desc())
+      .limit(limit)
+      .all();
 
     return logs.map(mapDbActivityLog);
   } catch (error) {
@@ -426,10 +419,11 @@ export async function getActivityStats(): Promise<{
   last7Days: number;
 }> {
   try {
-    const rawLogs = await db.activityLog.findMany({
-      take: 1000,
-      orderBy: { timestamp: "desc" },
-    });
+    const rawLogs = await db.orm.public.ActivityLog.orderBy((l) =>
+      l.timestamp.desc(),
+    )
+      .limit(1000)
+      .all();
 
     const now = Date.now();
     const oneDayAgo = now - 24 * 60 * 60 * 1000;

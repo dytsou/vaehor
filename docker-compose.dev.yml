@@ -54,8 +54,7 @@ services:
         apk add --no-cache libc6-compat openssl &&
         npm install -g pnpm &&
         pnpm install &&
-        pnpm exec prisma generate &&
-        pnpm exec prisma db push &&
+        pnpm exec prisma db update &&
         pnpm run dev
       "
     depends_on:

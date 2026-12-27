@@ -18,19 +18,18 @@ export const GET = createAdminRoute(async () => {
     const now = Date.now();
     const oneDay = 24 * 60 * 60 * 1000;
 
-    const errorsLast24h = await db.activityLog.count({
-      where: {
-        severity: "error",
-        timestamp: { gte: now - oneDay },
-      },
-    });
+    const { errors: errorsLast24h } = await db.orm.public.ActivityLog.where({
+      severity: "error",
+    })
+      .where((l) => l.timestamp.gte(now - oneDay))
+      .aggregate((a) => ({ errors: a.count() }));
 
-    const errorsPrev24h = await db.activityLog.count({
-      where: {
-        severity: "error",
-        timestamp: { gte: now - 2 * oneDay, lt: now - oneDay },
-      },
-    });
+    const { errors: errorsPrev24h } = await db.orm.public.ActivityLog.where({
+      severity: "error",
+    })
+      .where((l) => l.timestamp.gte(now - 2 * oneDay))
+      .where((l) => l.timestamp.lt(now - oneDay))
+      .aggregate((a) => ({ errors: a.count() }));
 
     const latency = summarizeLatencies(services, performance.now() - startedAt);
     const hasDependencyError = Object.values(services).some(

@@ -13,9 +13,9 @@ export async function resolveRole(email: string): Promise<AppRole> {
   await syncAdminsFromEnv();
   const normalizedEnvAdmins = normalizeAdminEmails();
 
-  const dbUser = await db.user.findUnique({
-    where: { email: normalizedEmail },
-  });
+  const dbUser = await db.orm.public.User.where({
+    email: normalizedEmail,
+  }).first();
 
   const [isRedisAdmin, isRedisEditor] = await Promise.all([
     kv.sismember(REDIS_KEYS.ADMIN_USERS, normalizedEmail),
@@ -35,10 +35,10 @@ export async function resolveRole(email: string): Promise<AppRole> {
 
 export async function revokeEditorAccess(email: string) {
   const normalizedEmail = email.toLowerCase().trim();
-  await db.user.updateMany({
-    where: { email: normalizedEmail, role: "EDITOR" },
-    data: { role: "USER" },
-  });
+  await db.orm.public.User.where({
+    email: normalizedEmail,
+    role: "EDITOR",
+  }).updateAll({ role: "USER" });
   await kv.srem(REDIS_KEYS.ADMIN_EDITORS, normalizedEmail);
   return normalizedEmail;
 }
@@ -50,14 +50,13 @@ async function syncDbUserRole(
 ) {
   const currentUser =
     dbUser ??
-    (await db.user.findUnique({
-      where: { email: normalizedEmail },
-    }));
+    (await db.orm.public.User.where({
+      email: normalizedEmail,
+    }).first());
 
   if (currentUser && currentUser.role !== targetRole) {
-    await db.user.update({
-      where: { email: normalizedEmail },
-      data: { role: targetRole },
+    await db.orm.public.User.where({ email: normalizedEmail }).updateFirst({
+      role: targetRole,
     });
   }
 }

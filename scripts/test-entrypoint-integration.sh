@@ -4,7 +4,7 @@
 # Prerequisites:
 #   - Postgres reachable (e.g. pnpm deps:up)
 #   - psql client
-#   - global prisma@7.7.0 in PATH (matches Dockerfile runner stage)
+#   - global prisma@8.0.1 in PATH (matches Dockerfile runner stage)
 #
 # Env overrides: PGHOST PGPORT PGUSER PGPASSWORD
 set -euo pipefail
@@ -54,10 +54,10 @@ echo "$output" | grep -q ENTRYPOINT_OK || fail "stub command output missing on f
 
 migration_count="$(
   psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$DB_NAME" -tAc \
-    'SELECT COUNT(*) FROM "_prisma_migrations"' 2>/dev/null || true
+    'SELECT COUNT(*) FROM prisma.ledger' 2>/dev/null || true
 )"
 [[ "${migration_count:-0}" -ge 1 ]] ||
-  fail "expected _prisma_migrations rows after first run, got: ${migration_count:-0}"
+  fail "expected prisma.ledger rows after first run, got: ${migration_count:-0}"
 
 user_table="$(
   psql -h "$PGHOST" -p "$PGPORT" -U "$PGUSER" -d "$DB_NAME" -tAc \

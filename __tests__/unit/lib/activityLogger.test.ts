@@ -3,16 +3,33 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 /** RFC 5737 TEST-NET-3 address for client-info fixtures. */
 const TEST_CLIENT_IP = "203.0.113.5";
 
+const { mockCreate, mockAll, query } = vi.hoisted(() => {
+  const mockAll = vi.fn().mockResolvedValue([]);
+  const mockDeleteAndCount = vi.fn().mockResolvedValue(0);
+  // Chainable query: where/orderBy/limit/offset return itself; terminal calls are mocked.
+  const query: Record<string, () => unknown> = {};
+  query.where = () => query;
+  query.orderBy = () => query;
+  query.limit = () => query;
+  query.offset = () => query;
+  query.all = mockAll;
+  query.deleteAndCount = mockDeleteAndCount;
+  const mockCreate = vi
+    .fn()
+    .mockImplementation((data) => Promise.resolve({ id: "mock-id", ...data }));
+  return { mockCreate, mockAll, mockDeleteAndCount, query };
+});
+
 vi.mock("@/lib/db", () => ({
   db: {
-    activityLog: {
-      create: vi
-        .fn()
-        .mockImplementation((args) =>
-          Promise.resolve({ id: "mock-id", ...args.data }),
-        ),
-      findMany: vi.fn().mockResolvedValue([]),
-      deleteMany: vi.fn().mockResolvedValue({ count: 0 }),
+    orm: {
+      public: {
+        ActivityLog: {
+          create: mockCreate,
+          where: () => query,
+          orderBy: () => query,
+        },
+      },
     },
   },
 }));
@@ -33,7 +50,6 @@ import {
   getActivityStats,
   type ActivityType,
 } from "@/lib/activityLogger";
-import { db } from "@/lib/db";
 
 describe("activityLogger", () => {
   beforeEach(() => {
@@ -51,7 +67,7 @@ describe("activityLogger", () => {
       expect(result?.type).toBe("UPLOAD");
       expect(result?.itemName).toBe("test.pdf");
       expect(result?.severity).toBe("info");
-      expect(db.activityLog.create).toHaveBeenCalled();
+      expect(mockCreate).toHaveBeenCalled();
     });
 
     it("assigns correct severity levels", async () => {
@@ -73,7 +89,7 @@ describe("activityLogger", () => {
         userEmail: "attacker@evil.com",
       });
 
-      expect(db.activityLog.create).toHaveBeenCalled();
+      expect(mockCreate).toHaveBeenCalled();
     });
 
     it("logs admin actions to audit log", async () => {
@@ -82,7 +98,7 @@ describe("activityLogger", () => {
         targetUser: "newadmin@example.com",
       });
 
-      expect(db.activityLog.create).toHaveBeenCalled();
+      expect(mockCreate).toHaveBeenCalled();
     });
 
     it("includes client info in logs", async () => {
@@ -137,7 +153,7 @@ describe("activityLogger", () => {
         },
       ];
 
-      vi.mocked(db.activityLog.findMany).mockResolvedValueOnce(mockLogs as any);
+      mockAll.mockResolvedValueOnce(mockLogs as any);
 
       const logs = await getActivityLogs();
       expect(logs).toHaveLength(1);
@@ -174,7 +190,7 @@ describe("activityLogger", () => {
         },
       ];
 
-      vi.mocked(db.activityLog.findMany).mockResolvedValueOnce(mockLogs as any);
+      mockAll.mockResolvedValueOnce(mockLogs as any);
 
       const stats = await getActivityStats();
 

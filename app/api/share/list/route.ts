@@ -1,16 +1,15 @@
 import { NextResponse } from "next/server";
 import { createAdminRoute } from "@/lib/api-middleware";
-import type { ShareLink as DbShareLink } from "@/generated/prisma/client";
-import { db } from "@/lib/db";
+import { db, type ShareLink as DbShareLink } from "@/lib/db";
 import type { ShareLink } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
 export const GET = createAdminRoute(async () => {
   try {
-    const shareLinksRecords = await db.shareLink.findMany({
-      orderBy: { createdAt: "desc" },
-    });
+    const shareLinksRecords = await db.orm.public.ShareLink.orderBy((s) =>
+      s.createdAt.desc(),
+    ).all();
 
     const shareLinks: ShareLink[] = shareLinksRecords.map(
       (record: DbShareLink) => ({

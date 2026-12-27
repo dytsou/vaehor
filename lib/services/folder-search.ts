@@ -267,9 +267,7 @@ async function extractAllowedFolderTokens(
 }
 
 async function loadProtectedFolderMap() {
-  const rows = await db.protectedFolder.findMany({
-    select: { folderId: true },
-  });
+  const rows = await db.orm.public.ProtectedFolder.select("folderId").all();
   return Object.fromEntries(rows.map((row) => [row.folderId, true]));
 }
 

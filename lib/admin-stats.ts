@@ -14,9 +14,9 @@ import { unstable_cache } from "next/cache";
 const getAdminStatsCached = unstable_cache(
   async (): Promise<AdminStats> => {
     const ninetyDaysAgo = subDays(new Date(), 90).getTime();
-    const allLogsRaw = await db.activityLog.findMany({
-      where: { timestamp: { gte: ninetyDaysAgo } },
-    });
+    const allLogsRaw = await db.orm.public.ActivityLog.where((l) =>
+      l.timestamp.gte(ninetyDaysAgo),
+    ).all();
 
     const allLogs = allLogsRaw.map(mapDbActivityLog);
     const aggregates = aggregateActivityLogs(allLogs, {

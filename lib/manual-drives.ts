@@ -68,10 +68,10 @@ export async function addManualDrive(
   let isProtected = false;
   if (password && password.trim() !== "") {
     const hashedPassword = await bcrypt.hash(password, 10);
-    await db.protectedFolder.upsert({
-      where: { folderId: id },
-      update: { password: hashedPassword },
+    await db.orm.public.ProtectedFolder.upsert({
       create: { folderId: id, password: hashedPassword },
+      update: { password: hashedPassword },
+      conflictOn: ["folderId"],
     });
     isProtected = true;
   }
@@ -91,7 +91,9 @@ export async function removeManualDrive(
   const updatedDrives = currentDrives.filter((drive) => drive.id !== id);
 
   await kv.set(MANUAL_DRIVES_KEY, updatedDrives);
-  await db.protectedFolder.delete({ where: { folderId: id } }).catch(() => {});
+  await db.orm.public.ProtectedFolder.where({ folderId: id })
+    .deleteFirst()
+    .catch(() => {});
   await kv.del(manualDriveCacheKey(id));
   return updatedDrives;
 }

@@ -13,8 +13,7 @@ export async function isTwoFactorEnabled(email: string): Promise<boolean> {
 export async function clearSessionTwoFactorRequired(
   sessionToken: string,
 ): Promise<void> {
-  await db.session.update({
-    where: { token: sessionToken },
-    data: { twoFactorRequired: false },
+  await db.orm.public.Session.where({ token: sessionToken }).updateFirst({
+    twoFactorRequired: false,
   });
 }

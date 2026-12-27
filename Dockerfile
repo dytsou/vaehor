@@ -47,7 +47,6 @@ COPY --from=deps /app/node_modules ./node_modules
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY prisma ./prisma
-RUN pnpm prisma generate
 
 # Explicit source copy for Vite/vinext build (avoids COPY . . — S6470; see .dockerignore)
 COPY app ./app
@@ -93,7 +92,7 @@ RUN addgroup --system --gid 1001 nodejs && \
   fi; \
   sleep "$((i * 2))"; \
   done && \
-  npm install -g prisma@7.7.0 --ignore-scripts && \
+  npm install -g prisma@8.0.1 --ignore-scripts && \
   mkdir -p /app/hash-tool && cd /app/hash-tool && \
   npm install bcryptjs@3.0.2 --omit=dev --no-package-lock --ignore-scripts && \
   chmod -R a-w /app/hash-tool && \

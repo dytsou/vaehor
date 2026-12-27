@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createAdminRoute } from "@/lib/api-middleware";
 import { getActivityLogs } from "@/lib/activityLogger";
 import { kv } from "@/lib/kv";
+import { all } from "@prisma/orm-postgres/orm-client";
 import { db } from "@/lib/db";
 import { EVENT_PIPELINE_KEYS } from "@/lib/events/pipeline";
 
@@ -23,7 +24,7 @@ export const GET = createAdminRoute(async () => {
 export const DELETE = createAdminRoute(async () => {
   try {
     await Promise.all([
-      db.activityLog.deleteMany(),
+      db.orm.public.ActivityLog.where(all()).deleteAndCount(),
       kv.del(EVENT_PIPELINE_KEYS.activityLog, EVENT_PIPELINE_KEYS.eventStream),
       kv.del("recent_events"),
     ]);

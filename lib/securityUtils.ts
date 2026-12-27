@@ -24,9 +24,8 @@ export async function getProtectedFolderIdsCached(): Promise<string[]> {
   }
 
   try {
-    const protecteds = await db.protectedFolder.findMany({
-      select: { folderId: true },
-    });
+    const protecteds =
+      await db.orm.public.ProtectedFolder.select("folderId").all();
     const dbProtectedIds = protecteds.map(
       (p: { folderId: string }) => p.folderId,
     );

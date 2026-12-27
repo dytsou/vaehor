@@ -34,7 +34,15 @@ vi.mock("@/lib/api-middleware", () => {
 });
 
 vi.mock("@/lib/db", () => ({
-  db: { protectedFolder: { findMany: mockFindProtectedFolders } },
+  db: {
+    orm: {
+      public: {
+        ProtectedFolder: {
+          select: () => ({ all: mockFindProtectedFolders }),
+        },
+      },
+    },
+  },
 }));
 vi.mock("@/lib/drive", () => ({ getFileDetailsFromDrive: mockGetFileDetails }));
 vi.mock("@/lib/kv", () => ({

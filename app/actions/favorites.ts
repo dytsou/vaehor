@@ -30,8 +30,8 @@ export async function getFavorites() {
 
   const [results, allProtectedFolders, isPrivFolder] = await Promise.all([
     Promise.all(detailPromises),
-    db.protectedFolder
-      .findMany({ select: { folderId: true } })
+    db.orm.public.ProtectedFolder.select("folderId")
+      .all()
       .then((res: { folderId: string }[]) => {
         const map: Record<string, boolean> = {};
         res.forEach((r: { folderId: string }) => (map[r.folderId] = true));

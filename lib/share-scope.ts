@@ -1,8 +1,7 @@
 import type { NextRequest } from "next/server";
-import type { ShareLink } from "@/generated/prisma/client";
 import { jwtVerify } from "jose";
 import { auth } from "@/auth";
-import { db } from "@/lib/db";
+import { db, type ShareLink } from "@/lib/db";
 import { kv } from "@/lib/kv";
 import { getFileDetailsFromDrive } from "@/lib/drive";
 import { ERROR_MESSAGES, MIME_TYPES, REDIS_KEYS } from "@/lib/constants";
@@ -75,9 +74,9 @@ export async function authenticateShareRequest(
       return { error: ERROR_MESSAGES.SHARE_LINK_REVOKED, status: 401 };
     }
 
-    const shareRecord = await db.shareLink.findUnique({
-      where: { jti: payload.jti },
-    });
+    const shareRecord = await db.orm.public.ShareLink.where({
+      jti: payload.jti,
+    }).first();
 
     if (!shareRecord) {
       return { error: ERROR_MESSAGES.INVALID_SHARE_TOKEN, status: 401 };

@@ -32,7 +32,3 @@ runs:
     - name: Build SDK package
       shell: bash
       run: pnpm compile:sdk
-
-    - name: Generate Prisma Client
-      shell: bash
-      run: pnpm prisma generate

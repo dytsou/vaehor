@@ -24,8 +24,12 @@ vi.mock("@/lib/api-middleware", () => ({
 
 vi.mock("@/lib/db", () => ({
   db: {
-    activityLog: {
-      findMany: mockFindMany,
+    orm: {
+      public: {
+        ActivityLog: {
+          where: () => ({ all: mockFindMany }),
+        },
+      },
     },
   },
 }));

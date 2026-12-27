@@ -25,9 +25,9 @@ export const POST = createUserRoute(
 
     try {
       const config = await getAppConfig();
-      const dbProtected = await db.protectedFolder.findUnique({
-        where: { folderId: "local-storage:" },
-      });
+      const dbProtected = await db.orm.public.ProtectedFolder.where({
+        folderId: "local-storage:",
+      }).first();
 
       let passwordIsValid = false;
       if (dbProtected?.password) {

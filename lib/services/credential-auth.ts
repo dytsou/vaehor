@@ -249,12 +249,10 @@ async function createAdminSessionUser(
       { email: normalizedInputEmail },
       "[Auth] Creating missing admin user in DB",
     );
-    currentUser = await db.user.create({
-      data: {
-        email: normalizedInputEmail,
-        role: "ADMIN",
-        name: normalizedInputEmail.split("@")[0],
-      },
+    currentUser = await db.orm.public.User.create({
+      email: normalizedInputEmail,
+      role: "ADMIN",
+      name: normalizedInputEmail.split("@")[0],
     });
   }
 
@@ -309,9 +307,9 @@ export async function authorizeCredentials(
   try {
     const normalizedInputEmail = email.toLowerCase().trim();
     const normalizedEnvAdmins = normalizeAdminEmails();
-    const dbUser = await db.user.findUnique({
-      where: { email: normalizedInputEmail },
-    });
+    const dbUser = await db.orm.public.User.where({
+      email: normalizedInputEmail,
+    }).first();
     const isAdmin = await resolveCredentialAdminStatus(
       normalizedInputEmail,
       dbUser,

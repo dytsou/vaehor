@@ -49,7 +49,9 @@ export async function checkDatabaseHealth(): Promise<HealthCheckResult> {
   const startedAt = performance.now();
 
   try {
-    await db.$queryRaw`SELECT 1`;
+    await db.query(
+      db.raw.sql`SELECT 1 AS one`.returnsRow({ one: "pg/int4@1" }).build(),
+    );
 
     return {
       status: "healthy",

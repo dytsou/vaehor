@@ -89,11 +89,8 @@ export default async function FolderPage(
         ? false
         : isProtected(cleanFolderId),
       import("@/lib/db").then(async (m) => {
-        const res: { folderId: string }[] = await m.db.protectedFolder.findMany(
-          {
-            select: { folderId: true },
-          },
-        );
+        const res: { folderId: string }[] =
+          await m.db.orm.public.ProtectedFolder.select("folderId").all();
         const map: ProtectedFolderMap = {};
         res.forEach((entry) => {
           map[entry.folderId] = true;

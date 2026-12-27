@@ -47,9 +47,8 @@ export const GET = createUserRoute(
       }),
     );
 
-    const protectedFolders = await db.protectedFolder.findMany({
-      select: { folderId: true },
-    });
+    const protectedFolders =
+      await db.orm.public.ProtectedFolder.select("folderId").all();
 
     const missingIds = entries
       .filter(({ file }) => !file || file.trashed)

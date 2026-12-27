@@ -9,9 +9,13 @@ const { mockFindUnique, mockUpsert, mockKvGet, mockKvSet } = vi.hoisted(() => ({
 
 vi.mock("@/lib/db", () => ({
   db: {
-    adminConfig: {
-      findUnique: mockFindUnique,
-      upsert: mockUpsert,
+    orm: {
+      public: {
+        AdminConfig: {
+          where: () => ({ first: mockFindUnique }),
+          upsert: mockUpsert,
+        },
+      },
     },
   },
 }));
@@ -85,9 +89,8 @@ describe("lib/app-config", () => {
       localStorageAuthEnabled: true,
     });
     expect(mockUpsert).toHaveBeenCalledWith({
-      where: { key: "vaehor:config" },
-      update: { value: JSON.stringify(result) },
       create: { key: "vaehor:config", value: JSON.stringify(result) },
+      update: { value: JSON.stringify(result) },
     });
     expect(mockKvSet).toHaveBeenLastCalledWith("vaehor:config", result);
   });
@@ -146,9 +149,8 @@ describe("lib/app-config", () => {
       true,
     );
     expect(mockUpsert).toHaveBeenCalledWith({
-      where: { key: "vaehor:config" },
-      update: { value: JSON.stringify(result) },
       create: { key: "vaehor:config", value: JSON.stringify(result) },
+      update: { value: JSON.stringify(result) },
     });
   });
 

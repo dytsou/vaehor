@@ -4,22 +4,67 @@ const permissionMocks = vi.hoisted(() => ({
   sismember: vi.fn(),
 }));
 
+const mocks = vi.hoisted(() => {
+  // Chainable ORM model: query-building methods return the same model object;
+  // terminal methods are spies that each test configures.
+  function ormModel() {
+    const model = {
+      where: vi.fn(),
+      with: vi.fn(),
+      include: vi.fn(),
+      select: vi.fn(),
+      orderBy: vi.fn(),
+      limit: vi.fn(),
+      forUpdate: vi.fn(),
+      first: vi.fn(),
+      all: vi.fn(),
+      aggregate: vi.fn(),
+      create: vi.fn(),
+      updateAll: vi.fn(),
+      updateAndCount: vi.fn(),
+    };
+    for (const name of [
+      "where",
+      "with",
+      "include",
+      "select",
+      "orderBy",
+      "limit",
+      "forUpdate",
+    ] as const) {
+      model[name].mockImplementation(() => model);
+    }
+    return model;
+  }
+
+  const user = ormModel();
+  const protectedFolder = ormModel();
+  const scheduledUpload = ormModel();
+  const scheduledUploadItem = ormModel();
+  const client = {
+    orm: {
+      public: {
+        User: user,
+        ProtectedFolder: protectedFolder,
+        ScheduledUpload: scheduledUpload,
+        ScheduledUploadItem: scheduledUploadItem,
+      },
+    },
+  };
+  return {
+    client,
+    user,
+    protectedFolder,
+    scheduledUpload,
+    scheduledUploadItem,
+    transaction: vi.fn(),
+  };
+});
+
 vi.mock("@/lib/db", () => ({
   db: {
-    user: { findUnique: vi.fn() },
-    protectedFolder: { findUnique: vi.fn() },
-    scheduledUpload: {
-      create: vi.fn(),
-      findMany: vi.fn(),
-      findUnique: vi.fn(),
-      updateMany: vi.fn(),
-    },
-    scheduledUploadItem: {
-      count: vi.fn(),
-      groupBy: vi.fn(),
-      updateMany: vi.fn(),
-    },
-    $transaction: vi.fn(),
+    ...mocks.client,
+    transaction: mocks.transaction,
   },
 }));
 
@@ -33,9 +78,7 @@ vi.mock("@/lib/kv", () => ({
   kv: { sismember: permissionMocks.sismember },
 }));
 
-import { ApiRouteError } from "@/lib/api-middleware";
 import { hasUserAccess } from "@/lib/auth";
-import { db } from "@/lib/db";
 import { resolveRole } from "@/lib/services/auth-jwt";
 import {
   canAccessScheduledUploadDestination,
@@ -58,22 +101,14 @@ const ownerId = "owner-id";
 const itemId = "item-id";
 const storageKey = "blob-test-123";
 
-const mocks = db as unknown as {
-  user: { findUnique: ReturnType<typeof vi.fn> };
-  protectedFolder: { findUnique: ReturnType<typeof vi.fn> };
-  scheduledUpload: {
-    create: ReturnType<typeof vi.fn>;
-    findMany: ReturnType<typeof vi.fn>;
-    findUnique: ReturnType<typeof vi.fn>;
-    updateMany: ReturnType<typeof vi.fn>;
-  };
-  scheduledUploadItem: {
-    count: ReturnType<typeof vi.fn>;
-    groupBy: ReturnType<typeof vi.fn>;
-    updateMany: ReturnType<typeof vi.fn>;
-  };
-  $transaction: ReturnType<typeof vi.fn>;
-};
+// updateAndCount/updateAll may take a callback (for fns.raw increments); evaluate it with stubs to read its data.
+function updateData(update: unknown): Record<string, unknown> {
+  return (
+    typeof update === "function"
+      ? update({}, { fns: { raw: () => ({ returns: () => ({}) }) } })
+      : update
+  ) as Record<string, unknown>;
+}
 
 function schedule(
   status = "STAGING",
@@ -126,17 +161,20 @@ describe("scheduled upload service", () => {
     vi.clearAllMocks();
     permissionMocks.sismember.mockResolvedValue(0);
     vi.mocked(resolveRole).mockResolvedValue("EDITOR");
-    mocks.protectedFolder.findUnique.mockResolvedValue(null);
-    mocks.user.findUnique.mockResolvedValue({
+    mocks.protectedFolder.first.mockResolvedValue(null);
+    mocks.user.first.mockResolvedValue({
       id: ownerId,
       email: actor.email,
     });
-    mocks.scheduledUpload.findMany.mockResolvedValue([]);
-    mocks.scheduledUploadItem.count.mockResolvedValue(0);
-    mocks.scheduledUploadItem.groupBy.mockResolvedValue([]);
-    mocks.scheduledUploadItem.updateMany.mockResolvedValue({ count: 1 });
-    mocks.scheduledUpload.updateMany.mockResolvedValue({ count: 1 });
-    mocks.$transaction.mockImplementation(async (callback) => callback(db));
+    mocks.scheduledUpload.all.mockResolvedValue([]);
+    mocks.scheduledUploadItem.aggregate.mockResolvedValue({ writers: 0 });
+    mocks.scheduledUploadItem.updateAndCount.mockResolvedValue(1);
+    mocks.scheduledUpload.updateAndCount.mockResolvedValue(1);
+    mocks.scheduledUpload.updateAll.mockResolvedValue([]);
+    mocks.scheduledUploadItem.updateAll.mockResolvedValue([]);
+    mocks.transaction.mockImplementation(async (callback) =>
+      callback(mocks.client),
+    );
   });
 
   it("converts an unambiguous local time and rejects past, missing, and ambiguous times", () => {
@@ -182,6 +220,7 @@ describe("scheduled upload service", () => {
       "assertPackageCapacity",
     ).mockResolvedValue();
     mocks.scheduledUpload.create.mockResolvedValue(initial);
+    mocks.scheduledUpload.first.mockResolvedValue(initial);
 
     await expect(
       createScheduledUpload(
@@ -205,11 +244,9 @@ describe("scheduled upload service", () => {
     ).resolves.toMatchObject({ id: scheduleId, status: "STAGING" });
     expect(mocks.scheduledUpload.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({
-          status: "STAGING",
-          creatorId: ownerId,
-          destinationId: "drive-folder",
-        }),
+        status: "STAGING",
+        creatorId: ownerId,
+        destinationId: "drive-folder",
       }),
     );
 
@@ -258,7 +295,7 @@ describe("scheduled upload service", () => {
       privateScheduledUploadStorage,
       "assertPackageCapacity",
     ).mockResolvedValue();
-    mocks.protectedFolder.findUnique.mockResolvedValue({
+    mocks.protectedFolder.first.mockResolvedValue({
       folderId: destinationId,
     });
     mocks.scheduledUpload.create.mockResolvedValue({
@@ -274,9 +311,8 @@ describe("scheduled upload service", () => {
     });
 
     expect(permissionMocks.sismember).toHaveBeenCalledTimes(1);
-    expect(mocks.protectedFolder.findUnique).toHaveBeenCalledWith({
-      where: { folderId: destinationId },
-      select: { folderId: true },
+    expect(mocks.protectedFolder.where).toHaveBeenCalledWith({
+      folderId: destinationId,
     });
     expect(mocks.scheduledUpload.create).not.toHaveBeenCalled();
   });
@@ -299,12 +335,11 @@ describe("scheduled upload service", () => {
   });
 
   it("retries bounded terminal cleanup on a later worker pass", async () => {
-    mocks.scheduledUpload.findMany.mockResolvedValue([{ id: "cleanup-1" }]);
-    mocks.scheduledUpload.findUnique.mockResolvedValue({
+    mocks.scheduledUpload.all.mockResolvedValue([{ id: "cleanup-1" }]);
+    mocks.scheduledUpload.first.mockResolvedValue({
       status: "CANCELED",
       cleanupStatus: "PENDING",
     });
-    mocks.scheduledUploadItem.count.mockResolvedValue(0);
     const removeSchedule = vi
       .spyOn(privateScheduledUploadStorage, "removeSchedule")
       .mockRejectedValueOnce(new Error("temporary filesystem failure"))
@@ -313,12 +348,9 @@ describe("scheduled upload service", () => {
     await expect(retryPendingScheduledUploadCleanupBatch(2)).resolves.toBe(0);
     await expect(retryPendingScheduledUploadCleanupBatch(2)).resolves.toBe(1);
 
-    expect(mocks.scheduledUpload.findMany).toHaveBeenNthCalledWith(
-      1,
-      expect.objectContaining({ take: 2 }),
-    );
+    expect(mocks.scheduledUpload.limit).toHaveBeenNthCalledWith(1, 2);
     expect(removeSchedule).toHaveBeenCalledTimes(2);
-    expect(mocks.scheduledUpload.updateMany).toHaveBeenCalledTimes(1);
+    expect(mocks.scheduledUpload.updateAll).toHaveBeenCalledTimes(1);
   });
 
   it("returns compact schedule pages and a stable next cursor", async () => {
@@ -328,16 +360,18 @@ describe("scheduled upload service", () => {
       createdAt: new Date(
         `2026-09-${String(30 - index).padStart(2, "0")}T00:00:00Z`,
       ),
+      // Include reducer: per-schedule sum of remoteUploadOffset.
+      items: 0n,
     }));
     records[0]!.status = "STAGING";
-    mocks.scheduledUpload.findMany
+    records[1]!.items = 3n;
+    mocks.scheduledUpload.all
       .mockResolvedValueOnce(records)
       .mockResolvedValueOnce([records[20]]);
-    mocks.scheduledUploadItem.groupBy
-      .mockResolvedValueOnce([
-        { scheduleId: records[1]!.id, _sum: { remoteUploadOffset: 3n } },
-      ])
-      .mockResolvedValueOnce([]);
+    mocks.scheduledUpload.first.mockResolvedValueOnce({
+      id: records[19]!.id,
+      createdAt: records[19]!.createdAt,
+    });
 
     const firstPage = await listScheduledUploads(actor);
     const secondPage = await listScheduledUploads(actor, {
@@ -351,24 +385,22 @@ describe("scheduled upload service", () => {
     expect(firstPage.nextCursor).toBe("schedule-19");
     expect(secondPage.items).toHaveLength(1);
     expect(secondPage.nextCursor).toBeNull();
-    expect(mocks.scheduledUpload.findMany.mock.calls[0]?.[0]).toMatchObject({
-      take: 21,
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    expect(mocks.scheduledUpload.limit).toHaveBeenNthCalledWith(1, 21);
+    expect(mocks.scheduledUpload.limit).toHaveBeenNthCalledWith(2, 21);
+    expect(mocks.scheduledUpload.where).toHaveBeenCalledWith({
+      id: "schedule-19",
     });
-    expect(
-      mocks.scheduledUpload.findMany.mock.calls[0]?.[0],
-    ).not.toHaveProperty("include");
-    expect(mocks.scheduledUpload.findMany.mock.calls[1]?.[0]).toMatchObject({
-      cursor: { id: "schedule-19" },
-      skip: 1,
-    });
+    expect(mocks.scheduledUpload.include).toHaveBeenCalledWith(
+      "items",
+      expect.any(Function),
+    );
   });
 
   it("reports Drive-acknowledged bytes instead of staged bytes during release", async () => {
     const releasing = schedule("RELEASING", "UPLOADING");
     releasing.items[0]!.uploadedBytes = 4n;
     releasing.items[0]!.remoteUploadOffset = 2n;
-    mocks.scheduledUpload.findUnique.mockResolvedValue(releasing);
+    mocks.scheduledUpload.first.mockResolvedValue(releasing);
 
     const response = await getScheduledUpload(scheduleId, actor);
 
@@ -383,12 +415,14 @@ describe("scheduled upload service", () => {
       "assertPackageCapacity",
     ).mockResolvedValue();
     permissionMocks.sismember.mockResolvedValue(1);
-    mocks.scheduledUpload.create.mockResolvedValue({
+    const created = {
       ...schedule(),
       creatorEmail: "owner@example.com",
       creatorAccessEmail: "Owner@Example.com",
       destinationId,
-    });
+    };
+    mocks.scheduledUpload.create.mockResolvedValue(created);
+    mocks.scheduledUpload.first.mockResolvedValue(created);
 
     const response = await createScheduledUpload(
       {
@@ -415,24 +449,22 @@ describe("scheduled upload service", () => {
     );
     expect(mocks.scheduledUpload.create).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({
-          creatorEmail: "owner@example.com",
-          creatorAccessEmail: "Owner@Example.com",
-        }),
+        creatorEmail: "owner@example.com",
+        creatorAccessEmail: "Owner@Example.com",
       }),
     );
     expect(response).not.toHaveProperty("creatorAccessEmail");
   });
 
   it("cannot commit an incomplete package to waiting", async () => {
-    mocks.scheduledUpload.findUnique.mockResolvedValue(
+    mocks.scheduledUpload.first.mockResolvedValue(
       schedule("STAGING", "PENDING"),
     );
 
     await expect(
       commitScheduledUpload(scheduleId, actor),
     ).rejects.toMatchObject({ status: 409 });
-    expect(mocks.scheduledUpload.updateMany).not.toHaveBeenCalled();
+    expect(mocks.scheduledUpload.updateAndCount).not.toHaveBeenCalled();
   });
 
   it("rechecks all staged bytes before changing the ledger to waiting", async () => {
@@ -441,7 +473,7 @@ describe("scheduled upload service", () => {
       ...schedule("WAITING", "STAGED"),
       stageCompleteAt: new Date(),
     };
-    mocks.scheduledUpload.findUnique
+    mocks.scheduledUpload.first
       .mockResolvedValueOnce(staged)
       .mockResolvedValueOnce(waiting);
     const verifyFileSpy = vi
@@ -461,7 +493,7 @@ describe("scheduled upload service", () => {
       expectedSha256: "a".repeat(64),
     });
     expect(verifyFileSpy.mock.invocationCallOrder[0]).toBeLessThan(
-      mocks.scheduledUpload.updateMany.mock.invocationCallOrder[0],
+      mocks.scheduledUpload.updateAndCount.mock.invocationCallOrder[0]!,
     );
   });
 
@@ -475,7 +507,7 @@ describe("scheduled upload service", () => {
       status: "WAITING",
       stageCompleteAt: new Date(),
     };
-    mocks.scheduledUpload.findUnique
+    mocks.scheduledUpload.first
       .mockResolvedValueOnce(duePassed)
       .mockResolvedValueOnce(waiting);
     vi.spyOn(privateScheduledUploadStorage, "verifyFile").mockResolvedValue(
@@ -488,7 +520,7 @@ describe("scheduled upload service", () => {
   });
 
   it("uses a fresh private storage key for every claimed staging attempt", async () => {
-    mocks.scheduledUpload.findUnique.mockResolvedValue(
+    mocks.scheduledUpload.first.mockResolvedValue(
       schedule("STAGING", "STAGING", null),
     );
     const writeStreamSpy = vi
@@ -513,27 +545,27 @@ describe("scheduled upload service", () => {
       sha256: "a".repeat(64),
     });
 
-    const claim = mocks.scheduledUploadItem.updateMany.mock.calls[0]?.[0];
-    expect(claim.data.storageKey).not.toBe(storageKey);
+    const claim = updateData(
+      mocks.scheduledUploadItem.updateAndCount.mock.calls[0]?.[0],
+    );
+    expect(claim.storageKey).not.toBe(storageKey);
     expect(writeStreamSpy).toHaveBeenCalledWith(
       expect.objectContaining({
-        storageKey: claim.data.storageKey,
+        storageKey: claim.storageKey,
         expectedSha256: undefined,
       }),
     );
-    expect(mocks.scheduledUploadItem.updateMany).toHaveBeenCalledWith(
+    expect(mocks.scheduledUploadItem.updateAndCount).toHaveBeenCalledWith(
       expect.objectContaining({
-        data: expect.objectContaining({
-          status: "STAGED",
-          sha256: "a".repeat(64),
-        }),
+        status: "STAGED",
+        sha256: "a".repeat(64),
       }),
     );
   });
 
   it("reschedules a staging package before release", async () => {
     const staging = schedule("STAGING", "PENDING");
-    mocks.scheduledUpload.findUnique
+    mocks.scheduledUpload.first
       .mockResolvedValueOnce(staging)
       .mockResolvedValueOnce(staging);
 
@@ -548,21 +580,25 @@ describe("scheduled upload service", () => {
         actor,
       ),
     ).resolves.toMatchObject({ status: "STAGING" });
-    expect(mocks.scheduledUpload.updateMany).toHaveBeenCalledWith(
+    expect(mocks.scheduledUpload.where).toHaveBeenCalledWith({
+      id: scheduleId,
+    });
+    expect(mocks.scheduledUpload.updateAndCount).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: {
-          id: scheduleId,
-          status: { in: ["STAGING", "WAITING"] },
-        },
+        scheduledLocalTime: "2027-03-01T10:00",
+        scheduledTimeZone: "Asia/Taipei",
       }),
     );
   });
 
   it("removes a staged blob and resets its claim if the ledger update loses a race", async () => {
-    mocks.scheduledUpload.findUnique.mockResolvedValue(
+    mocks.scheduledUpload.first.mockResolvedValue(
       schedule("STAGING", "PENDING"),
     );
-    mocks.scheduledUpload.updateMany.mockResolvedValueOnce({ count: 0 });
+    // The claim wins; the finalize step loses the race.
+    mocks.scheduledUploadItem.updateAndCount
+      .mockResolvedValueOnce(1)
+      .mockResolvedValueOnce(0);
     const writeStreamSpy = vi
       .spyOn(privateScheduledUploadStorage, "writeStream")
       .mockResolvedValue({ size: 4, sha256: "a".repeat(64) });
@@ -584,24 +620,26 @@ describe("scheduled upload service", () => {
       }),
     ).rejects.toMatchObject({ status: 409 });
 
-    expect(mocks.$transaction).toHaveBeenCalledTimes(1);
+    // One transaction claims the item and a second finalizes it.
+    expect(mocks.transaction).toHaveBeenCalledTimes(2);
     expect(removeFileSpy).toHaveBeenCalledWith(
       scheduleId,
       writeStreamSpy.mock.calls[0]?.[0].storageKey,
     );
-    expect(mocks.scheduledUploadItem.updateMany).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        where: { id: itemId, uploadToken: expect.any(String) },
-        data: expect.objectContaining({ status: "PENDING", uploadedBytes: 0n }),
-      }),
+    expect(mocks.scheduledUploadItem.where).toHaveBeenLastCalledWith({
+      id: itemId,
+      uploadToken: expect.any(String),
+    });
+    expect(mocks.scheduledUploadItem.updateAll).toHaveBeenLastCalledWith(
+      expect.objectContaining({ status: "PENDING", uploadedBytes: 0n }),
     );
   });
 
   it("hides another editor's schedule with the same response as a missing schedule", async () => {
-    mocks.scheduledUpload.findUnique.mockResolvedValue(
+    mocks.scheduledUpload.first.mockResolvedValue(
       schedule("WAITING", "STAGED"),
     );
-    mocks.user.findUnique.mockResolvedValue({ id: "other-editor-id" });
+    mocks.user.first.mockResolvedValue({ id: "other-editor-id" });
 
     await expect(
       getScheduledUpload(scheduleId, { email: "other@example.com" }),
@@ -612,7 +650,7 @@ describe("scheduled upload service", () => {
   });
 
   it("blocks content as soon as a schedule is terminal", async () => {
-    mocks.scheduledUpload.findUnique.mockResolvedValue(
+    mocks.scheduledUpload.first.mockResolvedValue(
       schedule("COMPLETED", "COMPLETE"),
     );
 
@@ -625,7 +663,7 @@ describe("scheduled upload service", () => {
 
   it("lets only the creator retry after editor access is restored", async () => {
     const paused = schedule("NEEDS_ATTENTION", "STAGED");
-    mocks.scheduledUpload.findUnique.mockResolvedValueOnce(paused);
+    mocks.scheduledUpload.first.mockResolvedValueOnce(paused);
     vi.mocked(resolveRole).mockResolvedValueOnce("USER");
 
     await expect(retryScheduledUpload(scheduleId, actor)).rejects.toMatchObject(
@@ -633,9 +671,9 @@ describe("scheduled upload service", () => {
         status: 409,
       },
     );
-    expect(mocks.scheduledUpload.updateMany).not.toHaveBeenCalled();
+    expect(mocks.scheduledUpload.updateAndCount).not.toHaveBeenCalled();
 
-    mocks.scheduledUpload.findUnique
+    mocks.scheduledUpload.first
       .mockResolvedValueOnce(paused)
       .mockResolvedValueOnce({ ...paused, status: "WAITING" });
     vi.mocked(resolveRole).mockResolvedValueOnce("EDITOR");
@@ -645,13 +683,11 @@ describe("scheduled upload service", () => {
     ).resolves.toMatchObject({
       status: "WAITING",
     });
-    expect(mocks.scheduledUpload.updateMany).toHaveBeenCalledWith(
-      expect.objectContaining({
-        where: {
-          id: scheduleId,
-          status: { in: ["PARTIAL", "NEEDS_ATTENTION"] },
-        },
-      }),
+    expect(mocks.scheduledUpload.where).toHaveBeenCalledWith({
+      id: scheduleId,
+    });
+    expect(mocks.scheduledUpload.updateAndCount).toHaveBeenCalledWith(
+      expect.objectContaining({ status: "WAITING" }),
     );
   });
 });
