@@ -1,6 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 import path from "node:path";
-import type { ShareLink as DbShareLink } from "@/generated/prisma/client";
 import type { AppSession } from "@/auth";
 import { auth } from "@/auth";
 import { logActivity } from "@/lib/activityLogger";
@@ -24,6 +23,7 @@ import {
 } from "@/lib/constants";
 import { applyDownloadCorsHeaders } from "@/lib/mobile-origins";
 import { hasFolderAccessTokenAccess } from "@/lib/services/folder-access-token";
+import type { ShareLink as DbShareLink } from "@/lib/db";
 
 export interface DownloadContext {
   fileId: string;
@@ -596,10 +596,11 @@ export async function recordDownloadMetrics(
 
   if (context.shareRecord) {
     try {
-      await db.shareLink.update({
-        where: { jti: context.shareRecord.jti },
-        data: { views: { increment: 1 } },
-      });
+      await db.orm.public.ShareLink.where({
+        jti: context.shareRecord.jti,
+      }).updateFirst((s, { fns }) => ({
+        views: fns.raw`${s.views} + 1`.returns("pg/int4@1"),
+      }));
     } catch (e) {
       logger.error({ err: e }, "Failed to increment sharelink uses");
     }

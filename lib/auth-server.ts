@@ -1,5 +1,5 @@
 import { betterAuth } from "better-auth";
-import { prismaAdapter } from "better-auth/adapters/prisma";
+import { prismaAdapter } from "@prisma/orm-better-auth";
 import { bearer } from "better-auth/plugins";
 import { db } from "@/lib/db";
 import { vaehorCredentialsPlugin } from "@/lib/auth-credentials-plugin";
@@ -12,7 +12,7 @@ import { logger } from "@/lib/logger";
  * Google via socialProviders; mobile via bearer plugin.
  */
 export const authServer = betterAuth({
-  database: prismaAdapter(db, { provider: "postgresql" }),
+  database: prismaAdapter(db),
   secret: process.env.BETTER_AUTH_SECRET,
   baseURL: process.env.BETTER_AUTH_URL,
   emailAndPassword: {
@@ -55,10 +55,11 @@ export const authServer = betterAuth({
       create: {
         async before(session) {
           try {
-            const user = await db.user.findUnique({
-              where: { id: session.userId },
-              select: { email: true, role: true },
-            });
+            const user = await db.orm.public.User.select("email", "role").first(
+              {
+                id: session.userId,
+              },
+            );
             if (!user?.email) return;
 
             const isGuest =

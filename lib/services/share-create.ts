@@ -223,21 +223,19 @@ async function persistShareLinkRecord(
   expiresAtDate: Date,
   isCollection: boolean,
 ): Promise<ShareLink> {
-  const shareLinkRecord = await db.shareLink.create({
-    data: {
-      id: jti,
-      path: sharePath,
-      token,
-      jti,
-      expiresAt: expiresAtDate,
-      loginRequired: body.loginRequired ?? false,
-      itemName: body.itemName,
-      isCollection,
-      maxUses: body.maxUses ?? null,
-      preventDownload: body.preventDownload ?? false,
-      hasWatermark: body.hasWatermark ?? false,
-      watermarkText: body.watermarkText || null,
-    },
+  const shareLinkRecord = await db.orm.public.ShareLink.create({
+    id: jti,
+    path: sharePath,
+    token,
+    jti,
+    expiresAt: expiresAtDate,
+    loginRequired: body.loginRequired ?? false,
+    itemName: body.itemName,
+    isCollection,
+    maxUses: body.maxUses ?? null,
+    preventDownload: body.preventDownload ?? false,
+    hasWatermark: body.hasWatermark ?? false,
+    watermarkText: body.watermarkText || null,
   });
 
   return {

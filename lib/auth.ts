@@ -19,9 +19,9 @@ export async function checkLocalStorageAccess(
   const { getAppConfig } = await import("@/lib/app-config");
   const config = await getAppConfig();
 
-  const dbProtected = await db.protectedFolder.findUnique({
-    where: { folderId: "local-storage:" },
-  });
+  const dbProtected = await db.orm.public.ProtectedFolder.where({
+    folderId: "local-storage:",
+  }).first();
 
   const isProtected = config.localStorageAuthEnabled || !!dbProtected;
   if (!isProtected) return true;
@@ -52,9 +52,9 @@ export async function isProtected(folderId: string): Promise<boolean> {
   if (cached !== null) return cached;
 
   try {
-    const protectedFolder = await db.protectedFolder.findUnique({
-      where: { folderId: targetId },
-    });
+    const protectedFolder = await db.orm.public.ProtectedFolder.where({
+      folderId: targetId,
+    }).first();
 
     const result = !!protectedFolder;
 
@@ -71,9 +71,9 @@ export async function getProtectedFolderCredentials(
   if (!folderId) return null;
   try {
     const targetId = folderId.trim();
-    const folder = await db.protectedFolder.findUnique({
-      where: { folderId: targetId },
-    });
+    const folder = await db.orm.public.ProtectedFolder.where({
+      folderId: targetId,
+    }).first();
 
     if (folder?.password) {
       return { id: "admin", password: folder.password };

@@ -44,8 +44,7 @@ overrides:
 
 allowBuilds:
   "@parcel/watcher": true
-  "@prisma/client": true
-  "@prisma/engines": true
+  "@prisma/client": false
   "@swc/core": true
   better-sqlite3: false
   canvas: true

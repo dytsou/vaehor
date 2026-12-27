@@ -59,9 +59,9 @@ export const GET = createPublicRoute(
         );
       }
 
-      const linkDetails = await db.shareLink.findUnique({
-        where: { jti: shareId },
-      });
+      const linkDetails = await db.orm.public.ShareLink.where({
+        jti: shareId,
+      }).first();
 
       return NextResponse.json({
         items,

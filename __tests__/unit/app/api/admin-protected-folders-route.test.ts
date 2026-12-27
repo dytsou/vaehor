@@ -48,10 +48,14 @@ vi.mock("@/lib/api-middleware", () => ({
 
 vi.mock("@/lib/db", () => ({
   db: {
-    protectedFolder: {
-      findMany: mockFindMany,
-      upsert: mockUpsert,
-      delete: mockDelete,
+    orm: {
+      public: {
+        ProtectedFolder: {
+          all: mockFindMany,
+          upsert: mockUpsert,
+          where: () => ({ deleteFirst: mockDelete }),
+        },
+      },
     },
   },
 }));
@@ -108,9 +112,9 @@ describe("app/api/admin/protected-folders route", () => {
 
     expect(mockHash).toHaveBeenCalledWith("secret", 10);
     expect(mockUpsert).toHaveBeenCalledWith({
-      where: { folderId: "folder-123" },
-      update: { password: "hashed-secret" },
       create: { folderId: "folder-123", password: "hashed-secret" },
+      update: { password: "hashed-secret" },
+      conflictOn: ["folderId"],
     });
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({
@@ -141,9 +145,7 @@ describe("app/api/admin/protected-folders route", () => {
       createJsonRequest("DELETE", { folderId: "folder-a" }),
     );
 
-    expect(mockDelete).toHaveBeenCalledWith({
-      where: { folderId: "folder-a" },
-    });
+    expect(mockDelete).toHaveBeenCalledWith();
     expect(response.status).toBe(200);
     await expect(response.json()).resolves.toEqual({
       success: true,

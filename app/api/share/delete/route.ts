@@ -23,10 +23,8 @@ export const POST = createAdminRoute(
         });
       }
 
-      await db.shareLink
-        .delete({
-          where: { jti },
-        })
+      await db.orm.public.ShareLink.where({ jti })
+        .deleteFirst()
         .catch(() => {});
 
       return NextResponse.json({

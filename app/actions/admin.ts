@@ -18,6 +18,7 @@ import {
   logActivity,
 } from "@/lib/activityLogger";
 import { REDIS_KEYS } from "@/lib/constants";
+import { all } from "@prisma/orm-postgres/orm-client";
 import { db } from "@/lib/db";
 import { revokeEditorAccess } from "@/lib/services/auth-jwt";
 import { listSharedDrives, listSharedWithMeFolders } from "@/lib/drive";
@@ -136,7 +137,9 @@ export async function getActivityLogPageAction(input: {
   const { page, limit } = activityLogQuerySchema.parse(input);
   const offset = (page - 1) * limit;
 
-  const totalLogs = await db.activityLog.count();
+  const { total: totalLogs } = await db.orm.public.ActivityLog.aggregate(
+    (a) => ({ total: a.count() }),
+  );
   const totalPages = Math.ceil(totalLogs / limit);
   const logs = await getActivityLogs(limit, offset);
 
@@ -159,15 +162,17 @@ export async function getSystemHealthAction() {
   const now = Date.now();
   const oneDay = 24 * 60 * 60 * 1000;
 
-  const errorsLast24h = await db.activityLog.count({
-    where: { severity: "error", timestamp: { gte: now - oneDay } },
-  });
-  const errorsPrev24h = await db.activityLog.count({
-    where: {
-      severity: "error",
-      timestamp: { gte: now - 2 * oneDay, lt: now - oneDay },
-    },
-  });
+  const { errors: errorsLast24h } = await db.orm.public.ActivityLog.where({
+    severity: "error",
+  })
+    .where((l) => l.timestamp.gte(now - oneDay))
+    .aggregate((a) => ({ errors: a.count() }));
+  const { errors: errorsPrev24h } = await db.orm.public.ActivityLog.where({
+    severity: "error",
+  })
+    .where((l) => l.timestamp.gte(now - 2 * oneDay))
+    .where((l) => l.timestamp.lt(now - oneDay))
+    .aggregate((a) => ({ errors: a.count() }));
 
   const latency = summarizeLatencies(services, performance.now() - startedAt);
   const hasDependencyError = Object.values(services).some(
@@ -212,7 +217,7 @@ const protectedFolderDeleteSchema = z.object({
 
 export async function getProtectedFoldersAction() {
   await requireAdminSession();
-  const folders = await db.protectedFolder.findMany();
+  const folders = await db.orm.public.ProtectedFolder.all();
 
   const sanitizedFolders: Record<string, { id: string; password: string }> = {};
   for (const folder of folders) {
@@ -236,10 +241,10 @@ export async function protectFolderAction(input: {
   const saltRounds = 10;
   const hashedPassword = await bcrypt.hash(validation.password, saltRounds);
 
-  await db.protectedFolder.upsert({
-    where: { folderId: validation.folderId },
-    update: { password: hashedPassword },
+  await db.orm.public.ProtectedFolder.upsert({
     create: { folderId: validation.folderId, password: hashedPassword },
+    update: { password: hashedPassword },
+    conflictOn: ["folderId"],
   });
 
   revalidateTag("protected-folders", "max");
@@ -253,8 +258,8 @@ export async function unprotectFolderAction(folderId: string) {
   await requireAdminSession();
   const parsed = protectedFolderDeleteSchema.parse({ folderId });
 
-  await db.protectedFolder
-    .delete({ where: { folderId: parsed.folderId } })
+  await db.orm.public.ProtectedFolder.where({ folderId: parsed.folderId })
+    .deleteFirst()
     .catch(() => {});
 
   revalidateTag("protected-folders", "max");
@@ -537,7 +542,7 @@ export async function getAuditLogsAction() {
 export async function clearAuditLogsAction() {
   await requireAdminSession();
   await Promise.all([
-    db.activityLog.deleteMany(),
+    db.orm.public.ActivityLog.where(all()).deleteAndCount(),
     kv.del(EVENT_PIPELINE_KEYS.activityLog, EVENT_PIPELINE_KEYS.eventStream),
     kv.del("recent_events"),
   ]);

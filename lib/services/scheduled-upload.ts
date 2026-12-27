@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import { param } from "@prisma/orm-family-sql/relational-core";
+import { or } from "@prisma/orm-postgres/orm-client";
 import { ApiRouteError } from "@/lib/api-middleware";
 import { db } from "@/lib/db";
 import { kv } from "@/lib/kv";
@@ -402,7 +404,7 @@ function scheduleToResponse(schedule: Record<string, unknown>) {
 }
 
 async function getActorUser(email: string) {
-  return await db.user.findUnique({ where: { email } });
+  return await db.orm.public.User.where({ email }).first();
 }
 
 async function isAdmin(email: string) {
@@ -410,10 +412,9 @@ async function isAdmin(email: string) {
 }
 
 async function getVisibleSchedule(scheduleId: string, email: string) {
-  const schedule = await db.scheduledUpload.findUnique({
-    where: { id: scheduleId },
-    include: { items: { orderBy: { manifestPath: "asc" } } },
-  });
+  const schedule = await db.orm.public.ScheduledUpload.where({ id: scheduleId })
+    .include("items", (items) => items.orderBy((i) => i.manifestPath.asc()))
+    .first();
   if (!schedule) notFound();
   const actor = await getActorUser(email);
   if (schedule.creatorId !== actor?.id && !(await isAdmin(email))) notFound();
@@ -421,10 +422,9 @@ async function getVisibleSchedule(scheduleId: string, email: string) {
 }
 
 async function terminalCleanupPending(scheduleId: string) {
-  const schedule = await db.scheduledUpload.findUnique({
-    where: { id: scheduleId },
-    select: { status: true, cleanupStatus: true },
-  });
+  const schedule = await db.orm.public.ScheduledUpload.where({ id: scheduleId })
+    .select("status", "cleanupStatus")
+    .first();
   return Boolean(
     schedule &&
       TERMINAL_STATUSES.has(schedule.status) &&
@@ -435,25 +435,19 @@ async function terminalCleanupPending(scheduleId: string) {
 export async function retryScheduledUploadCleanup(scheduleId: string) {
   if (!(await terminalCleanupPending(scheduleId))) return false;
 
-  const activeWriters = await db.scheduledUploadItem.count({
-    where: {
-      scheduleId,
-      uploadToken: { not: null },
-      uploadLeaseUntil: { gt: new Date() },
-    },
-  });
+  const { writers: activeWriters } =
+    await db.orm.public.ScheduledUploadItem.where({ scheduleId })
+      .where((i) => i.uploadToken.isNotNull())
+      .where((i) => i.uploadLeaseUntil.gt(new Date()))
+      .aggregate((a) => ({ writers: a.count() }));
   if (activeWriters > 0) return false;
 
   try {
     await privateScheduledUploadStorage.removeSchedule(scheduleId);
-    await db.scheduledUpload.updateMany({
-      where: {
-        id: scheduleId,
-        status: { in: [...TERMINAL_STATUS_VALUES] },
-        cleanupStatus: "PENDING",
-      },
-      data: { cleanupStatus: "COMPLETE" },
-    });
+    await db.orm.public.ScheduledUpload.where({ id: scheduleId })
+      .where((s) => s.status.in([...TERMINAL_STATUS_VALUES]))
+      .where({ cleanupStatus: "PENDING" })
+      .updateAll({ cleanupStatus: "COMPLETE" });
     return true;
   } catch {
     return false;
@@ -464,15 +458,14 @@ export async function retryPendingScheduledUploadCleanupBatch(limit = 2) {
   const boundedLimit = Number.isSafeInteger(limit)
     ? Math.min(Math.max(limit, 1), 10)
     : 2;
-  const pending = await db.scheduledUpload.findMany({
-    where: {
-      status: { in: [...TERMINAL_STATUS_VALUES] },
-      cleanupStatus: "PENDING",
-    },
-    select: { id: true },
-    orderBy: { updatedAt: "asc" },
-    take: boundedLimit,
-  });
+  const pending = await db.orm.public.ScheduledUpload.where((s) =>
+    s.status.in([...TERMINAL_STATUS_VALUES]),
+  )
+    .where({ cleanupStatus: "PENDING" })
+    .select("id")
+    .orderBy((s) => s.updatedAt.asc())
+    .limit(boundedLimit)
+    .all();
 
   const results = await Promise.all(
     pending.map(async (schedule) => {
@@ -488,15 +481,14 @@ export async function retryPendingScheduledUploadCleanupBatch(limit = 2) {
 }
 
 export async function purgePendingScheduledUploadBlobs(limit = 100) {
-  const pending = await db.scheduledUpload.findMany({
-    where: {
-      status: { in: [...TERMINAL_STATUS_VALUES] },
-      cleanupStatus: "PENDING",
-    },
-    select: { id: true },
-    take: Math.min(Math.max(limit, 1), 500),
-    orderBy: { updatedAt: "asc" },
-  });
+  const pending = await db.orm.public.ScheduledUpload.where((s) =>
+    s.status.in([...TERMINAL_STATUS_VALUES]),
+  )
+    .where({ cleanupStatus: "PENDING" })
+    .select("id")
+    .orderBy((s) => s.updatedAt.asc())
+    .limit(Math.min(Math.max(limit, 1), 500))
+    .all();
   await Promise.all(
     pending.map((schedule) => retryScheduledUploadCleanup(schedule.id)),
   );
@@ -518,11 +510,9 @@ export async function canAccessScheduledUploadDestination(
       .sismember(`folder:access:${cleanFolderId}`, accessEmail)
       .then((result) => result === 1)
       .catch(() => false),
-    db.protectedFolder
-      .findUnique({
-        where: { folderId: cleanFolderId },
-        select: { folderId: true },
-      })
+    db.orm.public.ProtectedFolder.where({ folderId: cleanFolderId })
+      .select("folderId")
+      .first()
       .then((folder) => folder !== null)
       .catch(() => true),
   ]);
@@ -584,34 +574,35 @@ export async function createScheduledUpload(
     );
   }
 
-  const schedule = await db.scheduledUpload.create({
-    data: {
-      creatorId: creator.id,
-      creatorEmail: email,
-      creatorAccessEmail: accessEmail,
-      destinationId: input.destinationId,
-      scheduledAt,
-      scheduledTimeZone: input.timeZone,
-      scheduledLocalTime: input.scheduledLocalTime,
-      scheduledUtcOffset: input.utcOffset,
-      status: "STAGING",
-      itemCount: manifest.items.length,
-      totalBytes: BigInt(manifest.totalBytes),
-      items: {
-        create: manifest.items.map((item) => ({
+  const created = await db.orm.public.ScheduledUpload.create({
+    creatorId: creator.id,
+    creatorEmail: email,
+    creatorAccessEmail: accessEmail,
+    destinationId: input.destinationId,
+    scheduledAt,
+    scheduledTimeZone: input.timeZone,
+    scheduledLocalTime: input.scheduledLocalTime,
+    scheduledUtcOffset: input.utcOffset,
+    status: "STAGING",
+    itemCount: manifest.items.length,
+    totalBytes: BigInt(manifest.totalBytes),
+    items: (items) =>
+      items.create(
+        manifest.items.map((item) => ({
           manifestPath: item.path,
-          kind: item.kind === "file" ? "FILE" : "FOLDER",
-          status: "PENDING",
+          kind: item.kind === "file" ? ("FILE" as const) : ("FOLDER" as const),
+          status: "PENDING" as const,
           size: BigInt(item.size),
           sha256: item.sha256,
           contentType: item.contentType,
           storageKey:
             item.kind === "file" ? randomUUID().replaceAll("-", "") : null,
         })),
-      },
-    },
-    include: { items: { orderBy: { manifestPath: "asc" } } },
+      ),
   });
+  const schedule = await db.orm.public.ScheduledUpload.where({ id: created.id })
+    .include("items", (items) => items.orderBy((i) => i.manifestPath.asc()))
+    .first();
   return scheduleToResponse(schedule as unknown as Record<string, unknown>);
 }
 
@@ -625,57 +616,56 @@ export async function listScheduledUploads(
   const email = actorEmail(actor);
   const admin = await isAdmin(email);
   const user = admin ? null : await getActorUser(email);
-  const schedules = await db.scheduledUpload.findMany({
-    where: admin
-      ? undefined
-      : { creatorId: user?.id ?? "__no_matching_user__" },
-    select: {
-      id: true,
-      creatorEmail: true,
-      destinationId: true,
-      scheduledAt: true,
-      scheduledLocalTime: true,
-      scheduledTimeZone: true,
-      scheduledUtcOffset: true,
-      status: true,
-      itemCount: true,
-      totalBytes: true,
-      stagedBytes: true,
-      stageCompleteAt: true,
-      firstWriteAt: true,
-      firstWriteAttemptAt: true,
-      claimedAt: true,
-      completedAt: true,
-      pollerLagMs: true,
-      leaseRecoveryCount: true,
-      workerRetryCount: true,
-      retryAfter: true,
-      lastErrorCode: true,
-      lastErrorMessage: true,
-      cleanupStatus: true,
-      createdAt: true,
-      updatedAt: true,
-    },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: SCHEDULED_UPLOAD_LIST_PAGE_SIZE + 1,
-    ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-  });
+  // Keyset cursor on (createdAt, id): the cursor row supplies both sort keys.
+  const cursorRow = cursor
+    ? await db.orm.public.ScheduledUpload.where({ id: cursor })
+        .select("createdAt", "id")
+        .first()
+    : null;
+  if (cursor && !cursorRow) return { items: [], nextCursor: null };
+
+  const schedules = await db.orm.public.ScheduledUpload.with(
+    (q) => !admin && q.where({ creatorId: user?.id ?? "__no_matching_user__" }),
+  )
+    .select(
+      "id",
+      "creatorEmail",
+      "destinationId",
+      "scheduledAt",
+      "scheduledLocalTime",
+      "scheduledTimeZone",
+      "scheduledUtcOffset",
+      "status",
+      "itemCount",
+      "totalBytes",
+      "stagedBytes",
+      "stageCompleteAt",
+      "firstWriteAt",
+      "firstWriteAttemptAt",
+      "claimedAt",
+      "completedAt",
+      "pollerLagMs",
+      "leaseRecoveryCount",
+      "workerRetryCount",
+      "retryAfter",
+      "lastErrorCode",
+      "lastErrorMessage",
+      "cleanupStatus",
+      "createdAt",
+      "updatedAt",
+    )
+    .orderBy([(s) => s.createdAt.desc(), (s) => s.id.desc()])
+    .with(
+      (q) =>
+        cursorRow &&
+        q.cursor({ createdAt: cursorRow.createdAt, id: cursorRow.id }),
+    )
+    // Include reducer: `items` is the sum of remoteUploadOffset per schedule.
+    .include("items", (i) => i.sum("remoteUploadOffset"))
+    .limit(SCHEDULED_UPLOAD_LIST_PAGE_SIZE + 1)
+    .all();
   const hasMore = schedules.length > SCHEDULED_UPLOAD_LIST_PAGE_SIZE;
   const page = schedules.slice(0, SCHEDULED_UPLOAD_LIST_PAGE_SIZE);
-  const scheduleIds = page.map((schedule) => schedule.id);
-  const uploadedBytes = scheduleIds.length
-    ? await db.scheduledUploadItem.groupBy({
-        by: ["scheduleId"],
-        where: { scheduleId: { in: scheduleIds } },
-        _sum: { remoteUploadOffset: true },
-      })
-    : [];
-  const uploadedBytesBySchedule = new Map(
-    uploadedBytes.map((group) => [
-      group.scheduleId,
-      group._sum.remoteUploadOffset ?? 0n,
-    ]),
-  );
 
   return {
     items: page.map((schedule) => ({
@@ -685,7 +675,7 @@ export async function listScheduledUploads(
       uploadedBytes: String(
         schedule.status === "STAGING"
           ? (schedule.stagedBytes ?? 0n)
-          : (uploadedBytesBySchedule.get(schedule.id) ?? 0n),
+          : (schedule.items ?? 0n),
       ),
     })),
     nextCursor: hasMore ? (page.at(-1)?.id ?? null) : null,
@@ -703,10 +693,11 @@ export async function getScheduledUpload(
     schedule.cleanupStatus === "PENDING"
   ) {
     await retryScheduledUploadCleanup(scheduleId);
-    const refreshed = await db.scheduledUpload.findUnique({
-      where: { id: scheduleId },
-      include: { items: { orderBy: { manifestPath: "asc" } } },
-    });
+    const refreshed = await db.orm.public.ScheduledUpload.where({
+      id: scheduleId,
+    })
+      .include("items", (items) => items.orderBy((i) => i.manifestPath.asc()))
+      .first();
     if (refreshed)
       return scheduleToResponse(
         refreshed as unknown as Record<string, unknown>,
@@ -722,19 +713,17 @@ async function setTerminalStatus(
   targetStatus: "CANCELED" | "ABANDONED",
 ) {
   await getVisibleSchedule(scheduleId, email);
-  const updated = await db.scheduledUpload.updateMany({
-    where: { id: scheduleId, status: { in: allowedStatuses } },
-    data: {
+  const updated = await db.orm.public.ScheduledUpload.where({ id: scheduleId })
+    .where((s) => s.status.in(allowedStatuses))
+    .updateAndCount({
       status: targetStatus,
       cleanupStatus: "PENDING",
       lastErrorCode: null,
       lastErrorMessage: null,
       releaseLeaseToken: null,
       releaseLeaseUntil: null,
-    },
-  });
-  if (updated.count !== 1)
-    conflict("The scheduled upload can no longer be changed.");
+    });
+  if (updated !== 1) conflict("The scheduled upload can no longer be changed.");
   await retryScheduledUploadCleanup(scheduleId);
   return getScheduledUpload(scheduleId, { email });
 }
@@ -759,38 +748,38 @@ export async function cancelScheduledUploadAsAdmin(
   if (!(await isAdmin(email))) notFound();
   await getVisibleSchedule(scheduleId, email);
 
-  const updated = await db.scheduledUpload.updateMany({
-    where: {
-      id: scheduleId,
-      status: {
-        in: ["STAGING", "WAITING", "RELEASING", "PARTIAL", "NEEDS_ATTENTION"],
-      },
-      firstWriteAttemptAt: null,
-    },
-    data: {
+  const updated = await db.orm.public.ScheduledUpload.where({
+    id: scheduleId,
+    firstWriteAttemptAt: null,
+  })
+    .where((s) =>
+      s.status.in([
+        "STAGING",
+        "WAITING",
+        "RELEASING",
+        "PARTIAL",
+        "NEEDS_ATTENTION",
+      ]),
+    )
+    .updateAndCount({
       status: "CANCELED",
       cleanupStatus: "PENDING",
       lastErrorCode: null,
       lastErrorMessage: null,
       releaseLeaseToken: null,
       releaseLeaseUntil: null,
-    },
-  });
-  if (updated.count !== 1) {
+    });
+  if (updated !== 1) {
     conflict("The scheduled upload has already started writing to Drive.");
   }
 
-  await db.scheduledUploadAdminAlert.updateMany({
-    where: {
-      scheduleId,
-      status: { in: ["OPEN", "ACKNOWLEDGED"] },
-    },
-    data: {
+  await db.orm.public.ScheduledUploadAdminAlert.where({ scheduleId })
+    .where((a) => a.status.in(["OPEN", "ACKNOWLEDGED"]))
+    .updateAll({
       status: "RESOLVED",
       resolvedAt: new Date(),
       resolvedByEmail: email,
-    },
-  });
+    });
   await retryScheduledUploadCleanup(scheduleId);
   return getScheduledUpload(scheduleId, { email });
 }
@@ -829,9 +818,9 @@ export async function updateScheduledUploadTime(
     value.timeZone,
     value.utcOffset,
   );
-  const updated = await db.scheduledUpload.updateMany({
-    where: { id: scheduleId, status: { in: ["STAGING", "WAITING"] } },
-    data: {
+  const updated = await db.orm.public.ScheduledUpload.where({ id: scheduleId })
+    .where((s) => s.status.in(["STAGING", "WAITING"]))
+    .updateAndCount({
       scheduledAt,
       scheduledTimeZone: value.timeZone,
       scheduledLocalTime: value.scheduledLocalTime,
@@ -839,9 +828,8 @@ export async function updateScheduledUploadTime(
       retryAfter: null,
       lastErrorCode: null,
       lastErrorMessage: null,
-    },
-  });
-  if (updated.count !== 1)
+    });
+  if (updated !== 1)
     conflict("The scheduled upload can no longer be rescheduled.");
   return getScheduledUpload(scheduleId, { email });
 }
@@ -859,18 +847,17 @@ export async function retryScheduledUpload(
   if (role !== "EDITOR" && role !== "ADMIN") {
     conflict("The creator must regain editor access before retrying.");
   }
-  const updated = await db.scheduledUpload.updateMany({
-    where: { id: scheduleId, status: { in: ["PARTIAL", "NEEDS_ATTENTION"] } },
-    data: {
+  const updated = await db.orm.public.ScheduledUpload.where({ id: scheduleId })
+    .where((s) => s.status.in(["PARTIAL", "NEEDS_ATTENTION"]))
+    .updateAndCount({
       status: "WAITING",
       retryAfter: null,
       releaseLeaseToken: null,
       releaseLeaseUntil: null,
       lastErrorCode: null,
       lastErrorMessage: null,
-    },
-  });
-  if (updated.count !== 1)
+    });
+  if (updated !== 1)
     conflict("Only a partial or needs-attention schedule can be retried.");
   return getScheduledUpload(scheduleId, { email });
 }
@@ -903,26 +890,35 @@ export async function stageScheduledUploadItem(input: {
   const token = randomUUID();
   const storageKey = randomUUID().replaceAll("-", "");
   const now = new Date();
-  const claimed = await db.scheduledUploadItem.updateMany({
-    where: {
+  const claimed = await db.transaction(async (tx) => {
+    // Lock the schedule row so its STAGING status holds while the item is claimed.
+    const owner = await tx.orm.public.ScheduledUpload.where({
+      id: input.scheduleId,
+      status: "STAGING",
+    })
+      .forUpdate()
+      .first();
+    if (!owner) return 0;
+    return await tx.orm.public.ScheduledUploadItem.where({
       id: item.id,
       scheduleId: input.scheduleId,
-      status: { in: ["PENDING", "STAGING"] },
-      OR: [{ uploadLeaseUntil: null }, { uploadLeaseUntil: { lte: now } }],
-      schedule: { status: "STAGING" },
-    },
-    data: {
-      status: "STAGING",
-      uploadedBytes: BigInt(0),
-      storageKey,
-      uploadToken: token,
-      uploadLeaseUntil: new Date(now.getTime() + UPLOAD_LEASE_MS),
-      attemptCount: { increment: 1 },
-      lastErrorCode: null,
-      lastErrorMessage: null,
-    },
+    })
+      .where((i) => i.status.in(["PENDING", "STAGING"]))
+      .where((i) =>
+        or(i.uploadLeaseUntil.isNull(), i.uploadLeaseUntil.lte(now)),
+      )
+      .updateAndCount((i, { fns }) => ({
+        status: "STAGING" as const,
+        uploadedBytes: BigInt(0),
+        storageKey,
+        uploadToken: token,
+        uploadLeaseUntil: new Date(now.getTime() + UPLOAD_LEASE_MS),
+        attemptCount: fns.raw`${i.attemptCount} + 1`.returns("pg/int4@1"),
+        lastErrorCode: null,
+        lastErrorMessage: null,
+      }));
   });
-  if (claimed.count !== 1)
+  if (claimed !== 1)
     conflict("Another staging request is active for this file.");
 
   let lastProgressPersisted = 0;
@@ -937,51 +933,58 @@ export async function stageScheduledUploadItem(input: {
         if (bytesWritten - lastProgressPersisted < PROGRESS_PERSIST_BYTES)
           return;
         lastProgressPersisted = bytesWritten;
-        await db.scheduledUploadItem.updateMany({
-          where: { id: item.id, uploadToken: token },
-          data: {
-            uploadedBytes: BigInt(bytesWritten),
-            uploadLeaseUntil: new Date(Date.now() + UPLOAD_LEASE_MS),
-          },
+        await db.orm.public.ScheduledUploadItem.where({
+          id: item.id,
+          uploadToken: token,
+        }).updateAll({
+          uploadedBytes: BigInt(bytesWritten),
+          uploadLeaseUntil: new Date(Date.now() + UPLOAD_LEASE_MS),
         });
       },
     });
 
-    await db.$transaction(async (tx) => {
-      const finalized = await tx.scheduledUploadItem.updateMany({
-        where: {
-          id: item.id,
-          scheduleId: input.scheduleId,
-          uploadToken: token,
-          schedule: { status: "STAGING" },
-        },
-        data: {
-          status: "STAGED",
-          uploadedBytes: BigInt(written.size),
-          sha256: written.sha256,
-          stagedAt: new Date(),
-        },
-      });
-      if (finalized.count !== 1)
+    await db.transaction(async (tx) => {
+      // Lock the schedule row so its STAGING status holds for the whole commit.
+      const owner = await tx.orm.public.ScheduledUpload.where({
+        id: input.scheduleId,
+        status: "STAGING",
+      })
+        .forUpdate()
+        .first();
+      if (!owner)
         conflict("The scheduled upload changed while this file was staging.");
 
-      const updatedSchedule = await tx.scheduledUpload.updateMany({
-        where: { id: input.scheduleId, status: "STAGING" },
-        data: { stagedBytes: { increment: BigInt(written.size) } },
+      const finalized = await tx.orm.public.ScheduledUploadItem.where({
+        id: item.id,
+        scheduleId: input.scheduleId,
+        uploadToken: token,
+      }).updateAndCount({
+        status: "STAGED",
+        uploadedBytes: BigInt(written.size),
+        sha256: written.sha256,
+        stagedAt: new Date(),
       });
-      if (updatedSchedule.count !== 1)
+      if (finalized !== 1)
         conflict("The scheduled upload changed while this file was staging.");
 
-      const released = await tx.scheduledUploadItem.updateMany({
-        where: {
-          id: item.id,
-          scheduleId: input.scheduleId,
-          uploadToken: token,
-          schedule: { status: "STAGING" },
-        },
-        data: { uploadToken: null, uploadLeaseUntil: null },
-      });
-      if (released.count !== 1)
+      const updatedSchedule = await tx.orm.public.ScheduledUpload.where({
+        id: input.scheduleId,
+        status: "STAGING",
+      }).updateAndCount((s, { fns }) => ({
+        stagedBytes:
+          fns.raw`${s.stagedBytes} + ${BigInt(written.size)}`.returns(
+            "pg/int8@1",
+          ),
+      }));
+      if (updatedSchedule !== 1)
+        conflict("The scheduled upload changed while this file was staging.");
+
+      const released = await tx.orm.public.ScheduledUploadItem.where({
+        id: item.id,
+        scheduleId: input.scheduleId,
+        uploadToken: token,
+      }).updateAndCount({ uploadToken: null, uploadLeaseUntil: null });
+      if (released !== 1)
         conflict("The scheduled upload changed while this file was staging.");
     });
     return {
@@ -996,19 +999,19 @@ export async function stageScheduledUploadItem(input: {
     await privateScheduledUploadStorage
       .removeFile(input.scheduleId, storageKey)
       .catch(() => undefined);
-    await db.scheduledUploadItem.updateMany({
-      where: { id: item.id, uploadToken: token },
-      data: {
-        status: "PENDING",
-        uploadedBytes: BigInt(0),
-        uploadToken: null,
-        uploadLeaseUntil: null,
-        lastErrorCode: "STAGING_FAILED",
-        lastErrorMessage:
-          error instanceof Error
-            ? error.message.slice(0, 500)
-            : "File staging failed.",
-      },
+    await db.orm.public.ScheduledUploadItem.where({
+      id: item.id,
+      uploadToken: token,
+    }).updateAll({
+      status: "PENDING",
+      uploadedBytes: BigInt(0),
+      uploadToken: null,
+      uploadLeaseUntil: null,
+      lastErrorCode: "STAGING_FAILED",
+      lastErrorMessage:
+        error instanceof Error
+          ? error.message.slice(0, 500)
+          : "File staging failed.",
     });
     throw error;
   }
@@ -1048,12 +1051,12 @@ async function verifyStagedItem({
 // Sequential by design: this records the failure state before the caller's
 // conflict() aborts the commit, so the ordering must not change.
 async function recordStageFailure(scheduleId: string, message: string) {
-  await db.scheduledUpload.updateMany({
-    where: { id: scheduleId, status: "STAGING" },
-    data: {
-      lastErrorCode: "STAGE_VERIFICATION_FAILED",
-      lastErrorMessage: message,
-    },
+  await db.orm.public.ScheduledUpload.where({
+    id: scheduleId,
+    status: "STAGING",
+  }).updateAll({
+    lastErrorCode: "STAGE_VERIFICATION_FAILED",
+    lastErrorMessage: message,
   });
 }
 
@@ -1087,17 +1090,17 @@ export async function commitScheduledUpload(
     await verifyStagedItem({ item, scheduleId }); // NOSONAR
   }
 
-  const updated = await db.scheduledUpload.updateMany({
-    where: { id: scheduleId, status: "STAGING" },
-    data: {
-      status: "WAITING",
-      stagedBytes: schedule.totalBytes,
-      stageCompleteAt: new Date(),
-      lastErrorCode: null,
-      lastErrorMessage: null,
-    },
+  const updated = await db.orm.public.ScheduledUpload.where({
+    id: scheduleId,
+    status: "STAGING",
+  }).updateAndCount({
+    status: "WAITING",
+    stagedBytes: schedule.totalBytes,
+    stageCompleteAt: new Date(),
+    lastErrorCode: null,
+    lastErrorMessage: null,
   });
-  if (updated.count !== 1)
+  if (updated !== 1)
     conflict("The scheduled upload changed before commit completed.");
   return getScheduledUpload(scheduleId, { email });
 }
@@ -1127,10 +1130,9 @@ export async function readScheduledUploadItemContent(
 export async function claimDueScheduledUploadForRelease(): Promise<ScheduledUploadReleaseClaim | null> {
   const leaseToken = randomUUID();
   const leaseMilliseconds = 30_000;
-  return await db.$transaction(async (tx) => {
-    const claimed = await tx.$queryRaw<
-      Array<{ id: string; leaseRecovered: boolean }>
-    >`
+  return await db.transaction(async (tx) => {
+    const claimed = await tx.query(
+      tx.raw.sql`
       WITH candidate AS (
         SELECT
           "id",
@@ -1178,21 +1180,23 @@ export async function claimDueScheduledUploadForRelease(): Promise<ScheduledUplo
           candidate."previousStatus" = 'RELEASING'
           AND candidate."previousLeaseToken" IS NOT NULL
         ) AS "leaseRecovered"
-    `;
+    `
+        .returnsRow({ id: "pg/text@1", leaseRecovered: "pg/bool@1" })
+        .build(),
+    );
     if (!claimed[0]) return null;
 
-    const schedule = await tx.scheduledUpload.findUnique({
-      where: { id: claimed[0].id },
-      include: { items: { orderBy: { manifestPath: "asc" } } },
-    });
+    const schedule = await tx.orm.public.ScheduledUpload.where({
+      id: claimed[0].id,
+    })
+      .include("items", (items) => items.orderBy((i) => i.manifestPath.asc()))
+      .first();
     if (!schedule) return null;
 
-    const attempt = await tx.scheduledUploadAttempt.create({
-      data: {
-        scheduleId: schedule.id,
-        kind: "RELEASE",
-        status: "RUNNING",
-      },
+    const attempt = await tx.orm.public.ScheduledUploadAttempt.create({
+      scheduleId: schedule.id,
+      kind: "RELEASE",
+      status: "RUNNING",
     });
 
     return {
@@ -1208,7 +1212,8 @@ export async function markScheduledUploadFirstWriteAttempt(
   scheduleId: string,
   leaseToken: string,
 ) {
-  const updated = await db.$executeRaw`
+  const { affectedRows } = await db.execute(
+    db.raw.sql`
     UPDATE "ScheduledUpload"
     SET
       "firstWriteAttemptAt" = COALESCE("firstWriteAttemptAt", statement_timestamp()),
@@ -1216,15 +1221,19 @@ export async function markScheduledUploadFirstWriteAttempt(
     WHERE "id" = ${scheduleId}
       AND "status" = 'RELEASING'
       AND "releaseLeaseToken" = ${leaseToken}
-  `;
-  return Number(updated) === 1;
+  `
+      .affectedCount()
+      .build(),
+  );
+  return affectedRows === 1;
 }
 
 export async function recordScheduledUploadFirstWriteResponse(
   scheduleId: string,
   leaseToken: string,
 ) {
-  const updated = await db.$executeRaw`
+  const { affectedRows } = await db.execute(
+    db.raw.sql`
     UPDATE "ScheduledUpload"
     SET
       "firstWriteAt" = COALESCE("firstWriteAt", statement_timestamp()),
@@ -1232,8 +1241,11 @@ export async function recordScheduledUploadFirstWriteResponse(
     WHERE "id" = ${scheduleId}
       AND "status" = 'RELEASING'
       AND "releaseLeaseToken" = ${leaseToken}
-  `;
-  return Number(updated) === 1;
+  `
+      .affectedCount()
+      .build(),
+  );
+  return affectedRows === 1;
 }
 
 export async function updateScheduledUploadReleaseItem(
@@ -1242,21 +1254,34 @@ export async function updateScheduledUploadReleaseItem(
   leaseToken: string,
   data: ScheduledUploadReleaseItemUpdate,
 ) {
-  const updated = await db.scheduledUploadItem.updateMany({
-    where: {
+  const { attemptCount, ...values } = data;
+  return await db.transaction(async (tx) => {
+    // Lock the schedule row so the lease this write relies on cannot change mid-update.
+    const owner = await tx.orm.public.ScheduledUpload.where({
+      id: scheduleId,
+      status: "RELEASING",
+      releaseLeaseToken: leaseToken,
+    })
+      .forUpdate()
+      .first();
+    if (!owner) return false;
+
+    const updated = await tx.orm.public.ScheduledUploadItem.where({
       id: itemId,
       scheduleId,
-      schedule: {
-        is: {
-          id: scheduleId,
-          status: "RELEASING",
-          releaseLeaseToken: leaseToken,
-        },
-      },
-    },
-    data,
+    }).updateAndCount((i, { fns }) => ({
+      ...values,
+      ...(attemptCount
+        ? {
+            attemptCount:
+              fns.raw`${i.attemptCount} + ${attemptCount.increment}`.returns(
+                "pg/int4@1",
+              ),
+          }
+        : {}),
+    }));
+    return updated === 1;
   });
-  return updated.count === 1;
 }
 
 export async function finishScheduledUploadReleaseClaim(input: {
@@ -1269,41 +1294,54 @@ export async function finishScheduledUploadReleaseClaim(input: {
   retryAfter?: Date | null;
   adminAlertReason?: string | null;
 }) {
-  return await db.$transaction(async (tx) => {
+  // Raw-lane interpolations take no null; typed params carry nullable values.
+  const retryAfter = param(input.retryAfter?.toISOString() ?? null, {
+    codecId: "pg/text@1",
+  });
+  const errorCode = param(input.errorCode ?? null, { codecId: "pg/text@1" });
+  const errorMessage = param(input.errorMessage ?? null, {
+    codecId: "pg/text@1",
+  });
+  const alertReason = param(input.adminAlertReason ?? null, {
+    codecId: "pg/text@1",
+  });
+  return await db.transaction(async (tx) => {
     const remaining =
       input.status === "COMPLETED"
-        ? await tx.scheduledUploadItem.count({
-            where: {
+        ? (
+            await tx.orm.public.ScheduledUploadItem.where({
               scheduleId: input.scheduleId,
-              status: { not: "COMPLETE" },
-            },
-          })
+            })
+              .where((i) => i.status.neq("COMPLETE"))
+              .aggregate((a) => ({ remaining: a.count() }))
+          ).remaining
         : 1;
     if (input.status === "COMPLETED" && remaining !== 0) return false;
 
-    const updated = await tx.$queryRaw<Array<{ roleRevocationCount: number }>>`
+    const updated = await tx.query(
+      tx.raw.sql`
       UPDATE "ScheduledUpload"
       SET
         "status" = ${input.status}::"ScheduledUploadStatus",
         "releaseLeaseToken" = NULL,
         "releaseLeaseUntil" = NULL,
-        "retryAfter" = ${input.retryAfter ?? null},
-        "lastErrorCode" = ${input.errorCode ?? null},
-        "lastErrorMessage" = ${input.errorMessage ?? null},
+        "retryAfter" = ${retryAfter}::timestamptz,
+        "lastErrorCode" = ${errorCode},
+        "lastErrorMessage" = ${errorMessage},
         "cleanupStatus" = CASE
-          WHEN ${input.status} = 'COMPLETED' THEN 'PENDING'::"ScheduledUploadCleanupStatus"
+          WHEN ${input.status}::text = 'COMPLETED' THEN 'PENDING'::"ScheduledUploadCleanupStatus"
           ELSE "cleanupStatus"
         END,
         "completedAt" = CASE
-          WHEN ${input.status} = 'COMPLETED' THEN statement_timestamp()
+          WHEN ${input.status}::text = 'COMPLETED' THEN statement_timestamp()
           ELSE "completedAt"
         END,
         "workerRetryCount" = "workerRetryCount" + CASE
-          WHEN ${input.retryAfter ?? null} IS NOT NULL THEN 1
+          WHEN ${retryAfter}::timestamptz IS NOT NULL THEN 1
           ELSE 0
         END,
         "roleRevocationCount" = "roleRevocationCount" + CASE
-          WHEN ${input.adminAlertReason ?? null} IS NULL THEN 0
+          WHEN ${alertReason}::text IS NULL THEN 0
           ELSE 1
         END,
         "updatedAt" = statement_timestamp()
@@ -1311,28 +1349,29 @@ export async function finishScheduledUploadReleaseClaim(input: {
         AND "status" = 'RELEASING'
         AND "releaseLeaseToken" = ${input.leaseToken}
       RETURNING "roleRevocationCount"
-    `;
+    `
+        .returnsRow({ roleRevocationCount: "pg/int4@1" })
+        .build(),
+    );
     if (!updated[0]) return false;
 
     if (input.adminAlertReason) {
-      await tx.scheduledUploadAdminAlert.create({
-        data: {
-          scheduleId: input.scheduleId,
-          occurrence: updated[0].roleRevocationCount,
-          reasonCode: input.adminAlertReason,
-        },
+      await tx.orm.public.ScheduledUploadAdminAlert.create({
+        scheduleId: input.scheduleId,
+        occurrence: updated[0].roleRevocationCount,
+        reasonCode: input.adminAlertReason,
       });
     }
 
-    await tx.scheduledUploadAttempt.updateMany({
-      where: { id: input.attemptId, scheduleId: input.scheduleId },
-      data: {
-        status: input.status,
-        finishedAt: new Date(),
-        retryAfter: input.retryAfter ?? null,
-        errorCode: input.errorCode ?? null,
-        errorMessage: input.errorMessage ?? null,
-      },
+    await tx.orm.public.ScheduledUploadAttempt.where({
+      id: input.attemptId,
+      scheduleId: input.scheduleId,
+    }).updateAll({
+      status: input.status,
+      finishedAt: new Date(),
+      retryAfter: input.retryAfter ?? null,
+      errorCode: input.errorCode ?? null,
+      errorMessage: input.errorMessage ?? null,
     });
     return true;
   });

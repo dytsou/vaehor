@@ -31,13 +31,13 @@ vi.mock("@/lib/services/health-service", () => ({
   })),
 }));
 
-vi.mock("@/lib/db", () => ({
-  db: {
-    activityLog: {
-      count: mockActivityLogCount,
-    },
-  },
-}));
+vi.mock("@/lib/db", () => {
+  // Chainable: every where() returns the same builder; aggregate is the spy.
+  const builder = { where: () => builder, aggregate: mockActivityLogCount };
+  return {
+    db: { orm: { public: { ActivityLog: { where: () => builder } } } },
+  };
+});
 
 import { GET } from "@/app/api/admin/system-health/route";
 
@@ -63,7 +63,9 @@ describe("app/api/admin/system-health GET", () => {
         quota: { usage: 100, limit: 1000 },
       },
     });
-    mockActivityLogCount.mockResolvedValueOnce(3).mockResolvedValueOnce(6);
+    mockActivityLogCount
+      .mockResolvedValueOnce({ errors: 3 })
+      .mockResolvedValueOnce({ errors: 6 });
   });
 
   it("returns measured service health and error rates", async () => {
@@ -107,8 +109,8 @@ describe("app/api/admin/system-health GET", () => {
     });
     mockActivityLogCount
       .mockReset()
-      .mockResolvedValueOnce(0)
-      .mockResolvedValueOnce(0);
+      .mockResolvedValueOnce({ errors: 0 })
+      .mockResolvedValueOnce({ errors: 0 });
 
     const response = await GET(
       new NextRequest("http://localhost:3000/api/admin/system-health"),

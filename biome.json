@@ -13,7 +13,16 @@
     "indentStyle": "space",
     "indentWidth": 2,
     "lineWidth": 80,
-    "includes": ["**", "!**/*.md", "!**/*.mdx", "!**/*.yaml", "!**/*.yml"]
+    "includes": [
+      "**",
+      "!**/*.md",
+      "!**/*.mdx",
+      "!**/*.yaml",
+      "!**/*.yml",
+      "!prisma/contract.d.ts",
+      "!prisma/contract.json",
+      "!prisma/migrations/**"
+    ]
   },
   "linter": {
     "enabled": true,
@@ -64,7 +73,9 @@
       "!code_context.txt",
       "!*.py",
       "!**/dist/**",
-      "!**/next-env.d.ts"
+      "!**/next-env.d.ts",
+      "!prisma/contract.d.ts",
+      "!prisma/migrations/**"
     ]
   },
   "javascript": {

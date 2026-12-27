@@ -1,14 +1,16 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { isAccessRestricted, __resetCache } from "@/lib/securityUtils";
 
+const mockProtectedFolderAll = vi.hoisted(() => vi.fn());
+
 vi.mock("@/lib/db", () => ({
   db: {
-    protectedFolder: {
-      findMany: vi.fn(),
-    },
-    adminConfig: {
-      findUnique: vi.fn(),
-      upsert: vi.fn(),
+    orm: {
+      public: {
+        ProtectedFolder: {
+          select: () => ({ all: mockProtectedFolderAll }),
+        },
+      },
     },
   },
 }));
@@ -21,7 +23,6 @@ vi.mock("@/lib/auth", () => ({
   hasUserAccess: vi.fn(),
 }));
 
-import { db } from "@/lib/db";
 import { getFileDetailsFromDrive } from "@/lib/drive";
 import { hasUserAccess } from "@/lib/auth";
 
@@ -39,7 +40,7 @@ describe("lib/securityUtils/isAccessRestricted", () => {
   });
 
   it("blocks access to protected folder without token or user", async () => {
-    (db.protectedFolder.findMany as any).mockResolvedValue([
+    (mockProtectedFolderAll as any).mockResolvedValue([
       { folderId: PROTECTED_ID },
     ]);
 
@@ -48,7 +49,7 @@ describe("lib/securityUtils/isAccessRestricted", () => {
   });
 
   it("allows access to protected folder with valid token", async () => {
-    (db.protectedFolder.findMany as any).mockResolvedValue([
+    (mockProtectedFolderAll as any).mockResolvedValue([
       { folderId: PROTECTED_ID },
     ]);
 
@@ -57,7 +58,7 @@ describe("lib/securityUtils/isAccessRestricted", () => {
   });
 
   it("allows access to protected folder with whitelist user email", async () => {
-    (db.protectedFolder.findMany as any).mockResolvedValue([
+    (mockProtectedFolderAll as any).mockResolvedValue([
       { folderId: PROTECTED_ID },
     ]);
     (hasUserAccess as any).mockResolvedValue(true);
@@ -75,7 +76,7 @@ describe("lib/securityUtils/isAccessRestricted", () => {
   });
 
   it("blocks access if user email is not whitelisted", async () => {
-    (db.protectedFolder.findMany as any).mockResolvedValue([
+    (mockProtectedFolderAll as any).mockResolvedValue([
       { folderId: PROTECTED_ID },
     ]);
     (hasUserAccess as any).mockResolvedValue(false);
@@ -89,7 +90,7 @@ describe("lib/securityUtils/isAccessRestricted", () => {
   });
 
   it("recursively checks parents for protection", async () => {
-    (db.protectedFolder.findMany as any).mockResolvedValue([
+    (mockProtectedFolderAll as any).mockResolvedValue([
       { folderId: PROTECTED_ID },
     ]);
     (getFileDetailsFromDrive as any).mockImplementation(async (id: string) => {
@@ -108,7 +109,7 @@ describe("lib/securityUtils/isAccessRestricted", () => {
   });
 
   it("stops recursion at root folder", async () => {
-    (db.protectedFolder.findMany as any).mockResolvedValue([]);
+    (mockProtectedFolderAll as any).mockResolvedValue([]);
     (getFileDetailsFromDrive as any).mockImplementation(async (id: string) => {
       if (id === PUBLIC_ID) return { id, parents: ["root-id"] };
       return null;
@@ -119,7 +120,7 @@ describe("lib/securityUtils/isAccessRestricted", () => {
   });
 
   it("handles environment variable private folders", async () => {
-    (db.protectedFolder.findMany as any).mockResolvedValue([]);
+    (mockProtectedFolderAll as any).mockResolvedValue([]);
 
     const result = await isAccessRestricted(PRIVATE_ID);
     expect(result).toBe(true);

@@ -14,7 +14,7 @@ describe("deploy/docker entrypoint contract", () => {
 
   it("installs global prisma matching the lockfile major version", () => {
     expect(dockerfile).toContain(
-      "npm install -g prisma@7.7.0 --ignore-scripts",
+      "npm install -g prisma@8.0.1 --ignore-scripts",
     );
   });
 

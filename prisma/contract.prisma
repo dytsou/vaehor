@@ -1,0 +1,309 @@
+// use prisma-8
+
+capabilities {
+  +postgres16
+  +postgresDriver
+}
+
+model User {
+  id               String                       @id(map: "User_pkey") @onCreate(ulid())
+  name             String?
+  email            String?
+  image            String?
+  role             String                       @default("USER")
+  createdAt        DateTime(storage: timestamp) @default(now())
+  updatedAt        DateTime(storage: timestamp) @default(now()) @onUpdate(now())
+  emailVerified    Boolean                      @default(false)
+  accounts         Account[]
+  scheduledUploads ScheduledUpload[]
+  sessions         Session[]
+
+  @@index([email], map: "User_email_key", unique: true)
+}
+
+model Account {
+  id                    String                        @id(map: "Account_pkey") @onCreate(ulid())
+  userId                String
+  scope                 String?
+  accountId             String
+  providerId            String
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime(storage: timestamp)?
+  refreshTokenExpiresAt DateTime(storage: timestamp)?
+  password              String?
+  createdAt             DateTime(storage: timestamp)  @default(now())
+  updatedAt             DateTime(storage: timestamp)  @default(now()) @onUpdate(now())
+  user                  User                          @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "Account_userId_fkey")
+
+  @@index([providerId, accountId], map: "Account_providerId_accountId_key", unique: true)
+  @@index([userId], map: "Account_userId_idx")
+}
+
+model ActivityLog {
+  id                String  @id(map: "ActivityLog_pkey") @onCreate(ulid())
+  type              String
+  timestamp         Float
+  severity          String
+  itemName          String?
+  itemId            String?
+  itemSize          String?
+  itemType          String?
+  userEmail         String?
+  userId            String?
+  userRole          String?
+  targetUser        String?
+  destinationFolder String?
+  sourcePath        String?
+  targetPath        String?
+  status            String?
+  error             String?
+  errorCode         String?
+  ipAddress         String?
+  userAgent         String?
+  country           String?
+  city              String?
+  metadata          String?
+
+  @@index([severity], map: "ActivityLog_severity_idx")
+  @@index([timestamp], map: "ActivityLog_timestamp_idx")
+  @@index([type], map: "ActivityLog_type_idx")
+  @@index([userEmail], map: "ActivityLog_userEmail_idx")
+}
+
+model AdminConfig {
+  key   String @id(map: "AdminConfig_pkey")
+  value String
+}
+
+model ProtectedFolder {
+  id        String                       @id(map: "ProtectedFolder_pkey") @onCreate(ulid())
+  folderId  String
+  password  String?
+  createdAt DateTime(storage: timestamp) @default(now())
+
+  @@index([folderId], map: "ProtectedFolder_folderId_key", unique: true)
+}
+
+model ScheduledUpload {
+  id                         String                                @id(map: "ScheduledUpload_pkey") @onCreate(ulid())
+  creatorId                  String
+  creatorEmail               String
+  destinationId              String
+  scheduledAt                DateTime
+  scheduledTimeZone          String
+  scheduledLocalTime         String
+  scheduledUtcOffset         String
+  status                     pg.enum(ScheduledUploadStatus)        @default("STAGING")
+  itemCount                  Int
+  totalBytes                 BigInt                                @default(0)
+  stagedBytes                BigInt                                @default(0)
+  stageCompleteAt            DateTime?
+  releaseLeaseToken          String?
+  releaseLeaseUntil          DateTime?
+  firstWriteAt               DateTime?
+  retryAfter                 DateTime?
+  lastErrorCode              String?
+  lastErrorMessage           String?
+  adminAlertStatus           String?
+  adminAlertedAt             DateTime?
+  adminAlertLastError        String?
+  cleanupStatus              pg.enum(ScheduledUploadCleanupStatus) @default("NONE")
+  createdAt                  DateTime                              @default(now())
+  updatedAt                  DateTime                              @onCreate(now()) @onUpdate(now())
+  claimedAt                  DateTime?
+  firstWriteAttemptAt        DateTime?
+  completedAt                DateTime?
+  pollerLagMs                BigInt?
+  leaseRecoveryCount         Int                                   @default(0)
+  leaseRecoveredAt           DateTime?
+  workerRetryCount           Int                                   @default(0)
+  roleRevocationCount        Int                                   @default(0)
+  creatorAccessEmail         String?
+  scheduledUploadAdminAlerts ScheduledUploadAdminAlert[]
+  scheduledUploadAttempts    ScheduledUploadAttempt[]
+  items                      ScheduledUploadItem[]
+  creator                    User                                  @relation(fields: [creatorId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "ScheduledUpload_creatorId_fkey", index: "ScheduledUpload_creatorId_status_scheduledAt_idx")
+
+  @@index([cleanupStatus, updatedAt], map: "ScheduledUpload_cleanupStatus_updatedAt_idx")
+  @@index([creatorId, status, scheduledAt], map: "ScheduledUpload_creatorId_status_scheduledAt_idx")
+  @@index([releaseLeaseToken], map: "ScheduledUpload_releaseLeaseToken_key", unique: true)
+  @@index([status, scheduledAt], map: "ScheduledUpload_status_scheduledAt_idx")
+  @@index([status, scheduledAt, retryAfter, releaseLeaseUntil], map: "ScheduledUpload_status_scheduledAt_retryAfter_releaseLeaseUntil")
+}
+
+model ScheduledUploadAdminAlert {
+  id                  String                                   @id(map: "ScheduledUploadAdminAlert_pkey") @onCreate(ulid())
+  scheduleId          String
+  occurrence          Int
+  reasonCode          String
+  status              pg.enum(ScheduledUploadAdminAlertStatus) @default("OPEN")
+  emailStatus         pg.enum(ScheduledUploadAdminEmailStatus) @default("PENDING")
+  emailAttempts       Int                                      @default(0)
+  emailRetryAfter     DateTime?
+  emailLeaseToken     String?
+  emailLeaseUntil     DateTime?
+  emailLastError      String?
+  acknowledgedAt      DateTime?
+  acknowledgedByEmail String?
+  resolvedAt          DateTime?
+  resolvedByEmail     String?
+  createdAt           DateTime                                 @default(now())
+  updatedAt           DateTime                                 @onCreate(now()) @onUpdate(now())
+  schedule            ScheduledUpload                          @relation(fields: [scheduleId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "ScheduledUploadAdminAlert_scheduleId_fkey", index: "ScheduledUploadAdminAlert_scheduleId_reasonCode_occurrence_key")
+
+  @@index([emailLeaseToken], map: "ScheduledUploadAdminAlert_emailLeaseToken_key", unique: true)
+  @@index([emailStatus, emailRetryAfter, emailLeaseUntil], map: "ScheduledUploadAdminAlert_emailStatus_emailRetryAfter_emailLeas")
+  @@index([scheduleId, reasonCode, occurrence], map: "ScheduledUploadAdminAlert_scheduleId_reasonCode_occurrence_key", unique: true)
+  @@index([status, createdAt], map: "ScheduledUploadAdminAlert_status_createdAt_idx")
+  @@check(expression: sql`("emailAttempts" >= 0)`, map: "ScheduledUploadAdminAlert_emailAttempts_check")
+  @@check(expression: sql`(occurrence > 0)`, map: "ScheduledUploadAdminAlert_occurrence_check")
+}
+
+model ScheduledUploadItem {
+  id                      String                             @id(map: "ScheduledUploadItem_pkey") @onCreate(ulid())
+  scheduleId              String
+  manifestPath            String
+  kind                    pg.enum(ScheduledUploadItemKind)
+  status                  pg.enum(ScheduledUploadItemStatus) @default("PENDING")
+  size                    BigInt                             @default(0)
+  sha256                  String?
+  contentType             String?
+  storageKey              String?
+  uploadedBytes           BigInt                             @default(0)
+  uploadToken             String?
+  uploadLeaseUntil        DateTime?
+  stagedAt                DateTime?
+  remoteFileId            String?
+  encryptedUploadSession  String?
+  uploadSessionKeyVersion String?
+  remoteUploadOffset      BigInt                             @default(0)
+  attemptCount            Int                                @default(0)
+  retryAfter              DateTime?
+  lastErrorCode           String?
+  lastErrorMessage        String?
+  createdAt               DateTime                           @default(now())
+  updatedAt               DateTime                           @onCreate(now()) @onUpdate(now())
+  uploadSessionNonce      String?
+  uploadSessionTag        String?
+  releaseVerifiedAt       DateTime?
+  scheduledUploadAttempts ScheduledUploadAttempt[]
+  schedule                ScheduledUpload                    @relation(fields: [scheduleId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "ScheduledUploadItem_scheduleId_fkey", index: "ScheduledUploadItem_scheduleId_manifestPath_key")
+
+  @@index([scheduleId, manifestPath], map: "ScheduledUploadItem_scheduleId_manifestPath_key", unique: true)
+  @@index([scheduleId, status], map: "ScheduledUploadItem_scheduleId_status_idx")
+  @@index([status, retryAfter], map: "ScheduledUploadItem_status_retryAfter_idx")
+}
+
+model ScheduledUploadAttempt {
+  id           String               @id(map: "ScheduledUploadAttempt_pkey") @onCreate(ulid())
+  scheduleId   String
+  itemId       String?
+  kind         String
+  status       String
+  startedAt    DateTime             @default(now())
+  finishedAt   DateTime?
+  retryAfter   DateTime?
+  errorCode    String?
+  errorMessage String?
+  item         ScheduledUploadItem? @relation(fields: [itemId], references: [id], onDelete: SetNull, onUpdate: Cascade, map: "ScheduledUploadAttempt_itemId_fkey", index: "ScheduledUploadAttempt_itemId_startedAt_idx")
+  schedule     ScheduledUpload      @relation(fields: [scheduleId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "ScheduledUploadAttempt_scheduleId_fkey", index: "ScheduledUploadAttempt_scheduleId_startedAt_idx")
+
+  @@index([itemId, startedAt], map: "ScheduledUploadAttempt_itemId_startedAt_idx")
+  @@index([scheduleId, startedAt], map: "ScheduledUploadAttempt_scheduleId_startedAt_idx")
+}
+
+model Session {
+  id                String                       @id(map: "Session_pkey") @onCreate(ulid())
+  expiresAt         DateTime(storage: timestamp)
+  token             String
+  createdAt         DateTime(storage: timestamp) @default(now())
+  updatedAt         DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now())
+  ipAddress         String?
+  userAgent         String?
+  userId            String
+  twoFactorRequired Boolean?                     @default(false)
+  isGuest           Boolean?                     @default(false)
+  user              User                         @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade, map: "Session_userId_fkey")
+
+  @@index([token], map: "Session_token_key", unique: true)
+  @@index([userId], map: "Session_userId_idx")
+}
+
+model ShareLink {
+  id              String                       @id(map: "ShareLink_pkey") @onCreate(ulid())
+  path            String
+  token           String
+  jti             String
+  expiresAt       DateTime(storage: timestamp)
+  loginRequired   Boolean                      @default(false)
+  itemName        String
+  isCollection    Boolean                      @default(false)
+  views           Int                          @default(0)
+  createdAt       DateTime(storage: timestamp) @default(now())
+  maxUses         Int?
+  preventDownload Boolean                      @default(false)
+  hasWatermark    Boolean                      @default(false)
+  watermarkText   String?
+
+  @@index([createdAt], map: "ShareLink_createdAt_idx")
+  @@index([expiresAt], map: "ShareLink_expiresAt_idx")
+  @@index([jti], map: "ShareLink_jti_key", unique: true)
+  @@index([token], map: "ShareLink_token_key", unique: true)
+}
+
+model Verification {
+  id         String                       @id(map: "Verification_pkey") @onCreate(ulid())
+  identifier String
+  value      String
+  expiresAt  DateTime(storage: timestamp)
+  createdAt  DateTime(storage: timestamp) @default(now())
+  updatedAt  DateTime(storage: timestamp) @onCreate(now()) @onUpdate(now())
+
+  @@index([identifier], map: "Verification_identifier_idx")
+}
+
+native_enum ScheduledUploadAdminAlertStatus {
+  OPEN = "OPEN"
+  ACKNOWLEDGED = "ACKNOWLEDGED"
+  RESOLVED = "RESOLVED"
+}
+
+native_enum ScheduledUploadAdminEmailStatus {
+  PENDING = "PENDING"
+  SENDING = "SENDING"
+  SENT = "SENT"
+  FAILED = "FAILED"
+}
+
+native_enum ScheduledUploadCleanupStatus {
+  NONE = "NONE"
+  PENDING = "PENDING"
+  COMPLETE = "COMPLETE"
+}
+
+native_enum ScheduledUploadItemKind {
+  FILE = "FILE"
+  FOLDER = "FOLDER"
+}
+
+native_enum ScheduledUploadItemStatus {
+  PENDING = "PENDING"
+  STAGING = "STAGING"
+  STAGED = "STAGED"
+  UPLOADING = "UPLOADING"
+  COMPLETE = "COMPLETE"
+  FAILED = "FAILED"
+}
+
+native_enum ScheduledUploadStatus {
+  STAGING = "STAGING"
+  WAITING = "WAITING"
+  RELEASING = "RELEASING"
+  PARTIAL = "PARTIAL"
+  NEEDS_ATTENTION = "NEEDS_ATTENTION"
+  COMPLETED = "COMPLETED"
+  CANCELED = "CANCELED"
+  ABANDONED = "ABANDONED"
+}

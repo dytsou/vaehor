@@ -15,9 +15,15 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock("@/lib/db", () => ({
   db: {
-    user: {
-      findUnique: mocks.findUnique,
-      updateMany: mocks.updateMany,
+    orm: {
+      public: {
+        User: {
+          where: (filter: unknown) => ({
+            first: () => mocks.findUnique(filter),
+            updateAll: (data: unknown) => mocks.updateMany(filter, data),
+          }),
+        },
+      },
     },
   },
 }));
@@ -75,10 +81,10 @@ describe("editor role revocation", () => {
       "editor@example.com",
     );
 
-    expect(mocks.updateMany).toHaveBeenCalledWith({
-      where: { email: "editor@example.com", role: "EDITOR" },
-      data: { role: "USER" },
-    });
+    expect(mocks.updateMany).toHaveBeenCalledWith(
+      { email: "editor@example.com", role: "EDITOR" },
+      { role: "USER" },
+    );
     expect(mocks.srem).toHaveBeenCalledWith(
       REDIS_KEYS.ADMIN_EDITORS,
       "editor@example.com",
@@ -111,7 +117,7 @@ describe("editor role revocation", () => {
 
       await expect(resolveRole("EDITOR@example.com")).resolves.toBe(expected);
       expect(mocks.findUnique).toHaveBeenCalledWith({
-        where: { email: "editor@example.com" },
+        email: "editor@example.com",
       });
     },
   );

@@ -95,8 +95,12 @@ vi.mock("@/lib/kv", () => ({
 
 vi.mock("@/lib/db", () => ({
   db: {
-    shareLink: {
-      create: mockShareLinkCreate,
+    orm: {
+      public: {
+        ShareLink: {
+          create: mockShareLinkCreate,
+        },
+      },
     },
   },
 }));

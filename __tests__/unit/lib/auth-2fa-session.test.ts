@@ -11,7 +11,13 @@ vi.mock("@/lib/kv", () => ({
 
 vi.mock("@/lib/db", () => ({
   db: {
-    session: { update: mockSessionUpdate },
+    orm: {
+      public: {
+        Session: {
+          where: () => ({ updateFirst: mockSessionUpdate }),
+        },
+      },
+    },
   },
 }));
 
@@ -36,8 +42,7 @@ describe("auth-2fa-session", () => {
     mockSessionUpdate.mockResolvedValueOnce({});
     await clearSessionTwoFactorRequired("tok");
     expect(mockSessionUpdate).toHaveBeenCalledWith({
-      where: { token: "tok" },
-      data: { twoFactorRequired: false },
+      twoFactorRequired: false,
     });
   });
 });

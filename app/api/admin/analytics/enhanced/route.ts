@@ -1,12 +1,10 @@
 import { NextResponse } from "next/server";
 import { createAdminRoute } from "@/lib/api-middleware";
-import { db } from "@/lib/db";
+import { db, type ActivityLog as AnalyticsLog } from "@/lib/db";
 import { memoryCache } from "@/lib/memory-cache";
 import { startOfToday, startOfWeek, startOfMonth, subDays } from "date-fns";
 
 export const dynamic = "force-dynamic";
-
-type AnalyticsLog = Awaited<ReturnType<typeof db.activityLog.findMany>>[number];
 
 export const GET = createAdminRoute(async () => {
   try {
@@ -16,10 +14,11 @@ export const GET = createAdminRoute(async () => {
     const monthStart = startOfMonth(new Date()).getTime();
     const thirtyDaysAgo = subDays(new Date(), 30).getTime();
 
-    const allLogs = await db.activityLog.findMany({
-      where: { timestamp: { gte: thirtyDaysAgo } },
-      orderBy: { timestamp: "desc" },
-    });
+    const allLogs = await db.orm.public.ActivityLog.where((l) =>
+      l.timestamp.gte(thirtyDaysAgo),
+    )
+      .orderBy((l) => l.timestamp.desc())
+      .all();
 
     const last5MinLogs = allLogs.filter(
       (log) => log.timestamp >= now - 5 * 60 * 1000,

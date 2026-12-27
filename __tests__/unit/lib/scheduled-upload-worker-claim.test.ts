@@ -1,23 +1,34 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const mocks = vi.hoisted(() => {
+  const schedule = { where: vi.fn(), include: vi.fn(), first: vi.fn() };
+  schedule.where.mockReturnValue(schedule);
+  schedule.include.mockReturnValue(schedule);
+  const attempt = { create: vi.fn() };
+  const query = vi.fn();
+  // Stand-in for tx.raw.sql`...`: records the SQL so tests can assert on it.
+  const rawSql = (strings: TemplateStringsArray, ...values: unknown[]) => {
+    const plan = { strings: [...strings], values };
+    return { returnsRow: () => ({ build: () => plan }) };
+  };
+  const client = {
+    raw: { sql: rawSql },
+    query,
+    orm: {
+      public: { ScheduledUpload: schedule, ScheduledUploadAttempt: attempt },
+    },
+  };
+  return { client, query, transaction: vi.fn(), schedule, attempt };
+});
+
 vi.mock("@/lib/db", () => ({
   db: {
-    $queryRaw: vi.fn(),
-    $transaction: vi.fn(),
-    scheduledUpload: { findUnique: vi.fn() },
-    scheduledUploadAttempt: { create: vi.fn() },
+    ...mocks.client,
+    transaction: mocks.transaction,
   },
 }));
 
-import { db } from "@/lib/db";
 import { claimDueScheduledUploadForRelease } from "@/lib/services/scheduled-upload";
-
-const mocks = db as unknown as {
-  $queryRaw: ReturnType<typeof vi.fn>;
-  $transaction: ReturnType<typeof vi.fn>;
-  scheduledUpload: { findUnique: ReturnType<typeof vi.fn> };
-  scheduledUploadAttempt: { create: ReturnType<typeof vi.fn> };
-};
 
 function claimedSchedule() {
   return {
@@ -38,13 +49,15 @@ function claimedSchedule() {
 describe("scheduled upload database claim", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.$transaction.mockImplementation(async (callback) => callback(db));
-    mocks.scheduledUpload.findUnique.mockResolvedValue(claimedSchedule());
-    mocks.scheduledUploadAttempt.create.mockResolvedValue({ id: "attempt-1" });
+    mocks.transaction.mockImplementation(async (callback) =>
+      callback(mocks.client),
+    );
+    mocks.schedule.first.mockResolvedValue(claimedSchedule());
+    mocks.attempt.create.mockResolvedValue({ id: "attempt-1" });
   });
 
   it("grants only one of two racing workers the due row lease", async () => {
-    mocks.$queryRaw
+    mocks.query
       .mockResolvedValueOnce([{ id: "schedule-race", leaseRecovered: false }])
       .mockResolvedValueOnce([]);
 
@@ -54,10 +67,10 @@ describe("scheduled upload database claim", () => {
     ]);
 
     expect(results.filter(Boolean)).toHaveLength(1);
-    expect(mocks.$queryRaw).toHaveBeenCalledTimes(2);
-    expect(mocks.scheduledUploadAttempt.create).toHaveBeenCalledOnce();
-    for (const [template] of mocks.$queryRaw.mock.calls) {
-      const sql = (template as TemplateStringsArray).join(" ");
+    expect(mocks.query).toHaveBeenCalledTimes(2);
+    expect(mocks.attempt.create).toHaveBeenCalledOnce();
+    for (const [plan] of mocks.query.mock.calls) {
+      const sql = (plan as { strings: string[] }).strings.join(" ");
       expect(sql).toMatch(/FOR UPDATE\s+SKIP LOCKED/);
       expect(sql).toContain('"scheduledAt" <= statement_timestamp()');
       expect(sql).toContain('"releaseLeaseUntil" <= statement_timestamp()');
@@ -65,7 +78,7 @@ describe("scheduled upload database claim", () => {
   });
 
   it("marks an expired RELEASING lease as recovered", async () => {
-    mocks.$queryRaw.mockResolvedValueOnce([
+    mocks.query.mockResolvedValueOnce([
       { id: "schedule-race", leaseRecovered: true },
     ]);
 
@@ -73,6 +86,6 @@ describe("scheduled upload database claim", () => {
 
     expect(result?.leaseRecovered).toBe(true);
     expect(result?.schedule.id).toBe("schedule-race");
-    expect(mocks.$queryRaw).toHaveBeenCalledOnce();
+    expect(mocks.query).toHaveBeenCalledOnce();
   });
 });

@@ -22,8 +22,8 @@ if [ -n "$DATABASE_URL" ]; then
 fi
 echo "Running database migrations..."
 if [ -d "prisma/migrations" ]; then
-  prisma migrate deploy
+  prisma db migrate
 else
-  prisma db push --accept-data-loss
+  prisma db update
 fi || echo "Prisma migration failed, continuing..."
 exec "$@"

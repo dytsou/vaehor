@@ -38,7 +38,7 @@ export default async function AdminPage() {
     kv
       .smembers(REDIS_KEYS.ADMIN_EDITORS)
       .then((v) => (v || []).filter(Boolean)),
-    db.protectedFolder.findMany().then((rows) => {
+    db.orm.public.ProtectedFolder.all().then((rows) => {
       const result: Record<string, { id: string; password: string }> = {};
       for (const row of rows) {
         result[row.folderId] = { id: "admin", password: "***REDACTED***" };

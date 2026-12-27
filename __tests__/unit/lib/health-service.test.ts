@@ -11,7 +11,10 @@ const { mockQueryRaw, mockKvSet, mockKvGet, mockKvDel, mockGetAccessToken } =
 
 vi.mock("@/lib/db", () => ({
   db: {
-    $queryRaw: mockQueryRaw,
+    query: mockQueryRaw,
+    raw: {
+      sql: () => ({ returnsRow: () => ({ build: () => ({}) }) }),
+    },
   },
 }));
 

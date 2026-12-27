@@ -240,7 +240,7 @@ pnpm install
 cp .env.example .env
 # 編輯 .env（密鑰與 Google 憑證；本機 POSTGRES_* / REDIS_URL 預設即可）
 pnpm deps:up          # Postgres 127.0.0.1:5432 + Redis 127.0.0.1:6379
-pnpm prisma migrate deploy
+pnpm prisma db migrate
 pnpm dev
 # http://localhost:3000
 ```
@@ -432,7 +432,7 @@ pnpm mobile:sync
 <details>
 <summary><strong>Render</strong></summary>
 
-Web Service：建置 `pnpm install && pnpm prisma migrate deploy && pnpm build`，啟動 `pnpm start`，並加入 PostgreSQL／Redis。
+Web Service：建置 `pnpm install && pnpm prisma db migrate && pnpm build`，啟動 `pnpm start`，並加入 PostgreSQL／Redis。
 
 </details>
 
@@ -571,15 +571,6 @@ docker compose logs vaehor --tail 50
 
 **服務帳戶：** 確認 email／key、根資料夾已與 SA 共用、同時設定時優先 SA。  
 **Refresh token：** 確認 token 有效或重跑 `/setup`。
-
-</details>
-
-<details>
-<summary><strong>Prisma client 找不到</strong></summary>
-
-```bash
-pnpm exec prisma generate
-```
 
 </details>
 

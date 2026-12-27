@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { optionalFilters } from "@prisma/orm-postgres/orm-client";
 import { db } from "@/lib/db";
 import { collectAdminEmails } from "@/lib/incident-monitor";
 import { sendMail } from "@/lib/mailer";
@@ -35,7 +36,8 @@ async function claimNextAdminAlertEmail(): Promise<
   (AlertEmailClaim & { leaseToken: string }) | null
 > {
   const leaseToken = randomUUID();
-  const claimed = await db.$queryRaw<Array<AlertEmailClaim>>`
+  const claimed = await db.query(
+    db.raw.sql`
     WITH candidate AS (
       SELECT "id"
       FROM "ScheduledUploadAdminAlert"
@@ -67,14 +69,24 @@ async function claimNextAdminAlertEmail(): Promise<
       alert."occurrence",
       alert."reasonCode",
       alert."emailAttempts"
-  `;
+  `
+      .returnsRow({
+        id: "pg/text@1",
+        scheduleId: "pg/text@1",
+        occurrence: "pg/int4@1",
+        reasonCode: "pg/text@1",
+        emailAttempts: "pg/int4@1",
+      })
+      .build(),
+  );
   return claimed[0] ? { ...claimed[0], leaseToken } : null;
 }
 
 async function markAdminAlertEmailSent(
   claim: AlertEmailClaim & { leaseToken: string },
 ) {
-  const updated = await db.$executeRaw`
+  const { affectedRows } = await db.execute(
+    db.raw.sql`
     UPDATE "ScheduledUploadAdminAlert"
     SET
       "emailStatus" = 'SENT',
@@ -86,8 +98,11 @@ async function markAdminAlertEmailSent(
     WHERE "id" = ${claim.id}
       AND "emailStatus" = 'SENDING'
       AND "emailLeaseToken" = ${claim.leaseToken}
-  `;
-  return Number(updated) === 1;
+  `
+      .affectedCount()
+      .build(),
+  );
+  return affectedRows === 1;
 }
 
 async function markAdminAlertEmailFailed(
@@ -95,7 +110,8 @@ async function markAdminAlertEmailFailed(
   errorMessage: string,
 ) {
   const retryDelay = emailRetryDelayMilliseconds(claim.emailAttempts);
-  const updated = await db.$executeRaw`
+  const { affectedRows } = await db.execute(
+    db.raw.sql`
     UPDATE "ScheduledUploadAdminAlert"
     SET
       "emailStatus" = 'FAILED',
@@ -107,8 +123,11 @@ async function markAdminAlertEmailFailed(
     WHERE "id" = ${claim.id}
       AND "emailStatus" = 'SENDING'
       AND "emailLeaseToken" = ${claim.leaseToken}
-  `;
-  return Number(updated) === 1;
+  `
+      .affectedCount()
+      .build(),
+  );
+  return affectedRows === 1;
 }
 
 export async function deliverNextScheduledUploadAdminAlertEmail() {
@@ -165,21 +184,15 @@ export async function deliverNextScheduledUploadAdminAlertEmail() {
 export async function listScheduledUploadAdminAlerts(
   status?: AdminAlertStatus,
 ) {
-  return await db.scheduledUploadAdminAlert.findMany({
-    where: status ? { status } : undefined,
-    include: {
-      schedule: {
-        select: {
-          id: true,
-          status: true,
-          creatorEmail: true,
-          scheduledAt: true,
-        },
-      },
-    },
-    orderBy: { createdAt: "desc" },
-    take: 100,
-  });
+  return await db.orm.public.ScheduledUploadAdminAlert.with(
+    optionalFilters({ status }),
+  )
+    .include("schedule", (s) =>
+      s.select("id", "status", "creatorEmail", "scheduledAt"),
+    )
+    .orderBy((a) => a.createdAt.desc())
+    .limit(100)
+    .all();
 }
 
 export async function updateScheduledUploadAdminAlertStatus(input: {
@@ -187,55 +200,39 @@ export async function updateScheduledUploadAdminAlertStatus(input: {
   status: Exclude<AdminAlertStatus, "OPEN">;
   actorEmail: string;
 }) {
-  const current = await db.scheduledUploadAdminAlert.findUnique({
-    where: { id: input.alertId },
-    include: {
-      schedule: {
-        select: {
-          id: true,
-          status: true,
-          creatorEmail: true,
-          scheduledAt: true,
-        },
-      },
-    },
-  });
+  const current = await db.orm.public.ScheduledUploadAdminAlert.where({
+    id: input.alertId,
+  })
+    .include("schedule", (s) =>
+      s.select("id", "status", "creatorEmail", "scheduledAt"),
+    )
+    .first();
   if (!current) return null;
   if (current.status === input.status) return current;
   if (current.status === "RESOLVED") return null;
 
   const timestamp = new Date();
-  const result = await db.scheduledUploadAdminAlert.updateMany({
-    where: {
-      id: input.alertId,
-      status: current.status,
-    },
-    data:
-      input.status === "ACKNOWLEDGED"
-        ? {
-            status: "ACKNOWLEDGED",
-            acknowledgedAt: timestamp,
-            acknowledgedByEmail: input.actorEmail,
-          }
-        : {
-            status: "RESOLVED",
-            resolvedAt: timestamp,
-            resolvedByEmail: input.actorEmail,
-          },
-  });
-  if (result.count !== 1) return null;
-
-  return db.scheduledUploadAdminAlert.findUnique({
-    where: { id: input.alertId },
-    include: {
-      schedule: {
-        select: {
-          id: true,
-          status: true,
-          creatorEmail: true,
-          scheduledAt: true,
+  const updated = await db.orm.public.ScheduledUploadAdminAlert.where({
+    id: input.alertId,
+    status: current.status,
+  }).updateFirst(
+    input.status === "ACKNOWLEDGED"
+      ? {
+          status: "ACKNOWLEDGED",
+          acknowledgedAt: timestamp,
+          acknowledgedByEmail: input.actorEmail,
+        }
+      : {
+          status: "RESOLVED",
+          resolvedAt: timestamp,
+          resolvedByEmail: input.actorEmail,
         },
-      },
-    },
-  });
+  );
+  if (!updated) return null;
+
+  return db.orm.public.ScheduledUploadAdminAlert.where({ id: input.alertId })
+    .include("schedule", (s) =>
+      s.select("id", "status", "creatorEmail", "scheduledAt"),
+    )
+    .first();
 }

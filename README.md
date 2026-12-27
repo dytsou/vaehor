@@ -297,7 +297,7 @@ cp .env.example .env
 pnpm deps:up
 
 # 4. Setup database
-pnpm prisma migrate deploy   # or: pnpm prisma db push
+pnpm prisma db migrate   # or: pnpm prisma db update
 
 # 5. Start development server (with Turbopack)
 pnpm dev
@@ -557,7 +557,7 @@ Device live reload and release builds: [docs/mobile/development.md](docs/mobile/
 <summary><strong>Render</strong></summary>
 
 1. Create a Web Service at [render.com](https://render.com/)
-2. Build command: `pnpm install && pnpm prisma migrate deploy && pnpm build`
+2. Build command: `pnpm install && pnpm prisma db migrate && pnpm build`
 3. Start command: `pnpm start`
 4. Add PostgreSQL database and Redis instances
 5. Set environment variables
@@ -746,7 +746,7 @@ vaehor/
 ├── types/                        # TypeScript definitions
 ├── messages/                     # i18n translations (en, id, zh-TW)
 ├── prisma/                       # Database schema & migrations
-│   ├── schema.prisma
+│   ├── contract.prisma
 │   └── migrations/               # Prisma migration history
 ├── scripts/                      # Utility scripts
 │   └── hash-password.sh          # bcrypt password hash generator
@@ -833,17 +833,6 @@ Also check API quota at [Google Cloud Console](https://console.cloud.google.com/
 </details>
 
 <details>
-<summary><strong>Prisma client missing (`.prisma/client/default`)</strong></summary>
-
-If you see **`Cannot find module '.prisma/client/default'`** during `pnpm dev` / Vite startup (common with pnpm layouts), regenerate the client:
-
-```bash
-pnpm exec prisma generate
-```
-
-</details>
-
-<details>
 <summary><strong>Slow performance</strong></summary>
 
 1. Enable Redis (don't rely on in-memory fallback)
@@ -873,13 +862,10 @@ df -h
 
 ```bash
 # Check migration status
-docker compose exec vaehor npx prisma migrate status
+docker compose exec vaehor npx prisma migration status
 
-# Force apply migration
-docker compose exec vaehor npx prisma migrate deploy
-
-# Reset database (destructive)
-docker compose exec vaehor npx prisma migrate reset
+# Apply pending migrations
+docker compose exec vaehor npx prisma db migrate
 ```
 
 </details>

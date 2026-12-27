@@ -28,7 +28,7 @@ export const dynamic = "force-dynamic";
 
 export const GET = createAdminRoute(async () => {
   try {
-    const folders = await db.protectedFolder.findMany();
+    const folders = await db.orm.public.ProtectedFolder.all();
 
     const sanitizedFolders: Record<string, any> = {};
     if (folders) {
@@ -64,10 +64,10 @@ export const POST = createAdminRoute(
       const saltRounds = 10;
       const hashedPassword = await bcrypt.hash(password, saltRounds);
 
-      await db.protectedFolder.upsert({
-        where: { folderId },
-        update: { password: hashedPassword },
+      await db.orm.public.ProtectedFolder.upsert({
         create: { folderId, password: hashedPassword },
+        update: { password: hashedPassword },
+        conflictOn: ["folderId"],
       });
 
       return NextResponse.json({
@@ -90,10 +90,8 @@ export const DELETE = createAdminRoute(
     try {
       const { folderId } = body;
 
-      await db.protectedFolder
-        .delete({
-          where: { folderId },
-        })
+      await db.orm.public.ProtectedFolder.where({ folderId })
+        .deleteFirst()
         .catch(() => {});
 
       return NextResponse.json({

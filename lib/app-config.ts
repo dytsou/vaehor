@@ -71,9 +71,9 @@ export async function getAppConfig(): Promise<AppConfig> {
   }
 
   try {
-    const configEntry = await db.adminConfig.findUnique({
-      where: { key: APP_CONFIG_KEY },
-    });
+    const configEntry = await db.orm.public.AdminConfig.where({
+      key: APP_CONFIG_KEY,
+    }).first();
 
     const config = parseStoredConfigValue(configEntry?.value);
     await kv.set(APP_CONFIG_KEY, config);
@@ -121,10 +121,9 @@ export async function updateAppConfig(
     ...normalizedUpdate,
   });
 
-  await db.adminConfig.upsert({
-    where: { key: APP_CONFIG_KEY },
-    update: { value: JSON.stringify(nextConfig) },
+  await db.orm.public.AdminConfig.upsert({
     create: { key: APP_CONFIG_KEY, value: JSON.stringify(nextConfig) },
+    update: { value: JSON.stringify(nextConfig) },
   });
 
   await kv.set(APP_CONFIG_KEY, nextConfig);

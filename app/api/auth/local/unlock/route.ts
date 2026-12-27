@@ -21,9 +21,9 @@ export async function POST(req: NextRequest) {
     const { password } = await req.json();
     const config = await getAppConfig();
 
-    const dbProtected = await db.protectedFolder.findUnique({
-      where: { folderId: "local-storage:" },
-    });
+    const dbProtected = await db.orm.public.ProtectedFolder.where({
+      folderId: "local-storage:",
+    }).first();
 
     let isPasswordCorrect = false;
 
